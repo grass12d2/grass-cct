@@ -1,3 +1,76 @@
+// ==================== CARDANO (vuông) — từ điển ====================
+I18N.add({
+    vi: {
+        'cs.rules': `<p>Dùng tấm lưới $2m \\times 2m$ khoét <strong>$m^2$ lỗ</strong>, đặt sao cho khi xoay lưới 0°, 90°, 180°, 270° các lỗ lộ ra <strong>mỗi ô đúng một lần</strong>.</p>
+<p>Bản rõ được ghi lần lượt vào các lỗ qua 4 lượt xoay, rồi đọc toàn bộ lưới theo hàng để ra bản mã. Ô còn trống (nếu bản rõ ngắn hơn) được lấp bằng ký tự <strong>–</strong>.</p>`,
+        'cs.ex': `<p>Lưới $8 \\times 8$: $m = 4$, $h = 16$ lỗ; 4 lượt $\\times\\ 16 = 64$ ô — phủ kín lưới.</p>
+<p>Số khoá $N = 4^{16} = 4\\,294\\,967\\,296$ — hơn 4 tỷ.</p>
+<p>Quỹ đạo của ô $(0, 1)$: $(0, 1) \\to (1, 7) \\to (7, 6) \\to (6, 0)$ — chỉ được khoét 1 trong 4 ô này.</p>`,
+        'cs.fGrid': `Kích thước lưới`,
+        'cs.fOrbit': `Quỹ đạo của một ô khi xoay 90°`,
+        'cs.fKeys': `Số khoá`,
+        'cs.fGridCap': `Mỗi lượt ghi $h$ chữ; 4 lượt phủ đúng $n^2$ ô.`,
+        'cs.fOrbitCap': `Trong mỗi quỹ đạo 4 ô chỉ được khoét đúng 1 lỗ.`,
+        'cs.fKeysCap': `Mỗi quỹ đạo có 4 cách chọn vị trí lỗ.`,
+        'cs.vn': `cạnh của lưới (số ô mỗi hàng)`,
+        'cs.vm': `nửa cạnh của lưới`,
+        'cs.vh': `số lỗ khoét`,
+        'cs.vrc': `hàng và cột của ô, đếm từ 0`,
+        'cs.vN': `số cách khoét lưới khác nhau (số khoá)`,
+        'cs.anim': 'Hoạt ảnh xoay lưới',
+        'cs.rotate': 'Xoay lưới sang {a}...',
+        'cs.cells': '${n} \\times {n} = {c}$ ô, ${h}$ lỗ $\\times$ 4 lượt',
+        'cs.legend': 'Ô có màu = lỗ khoét của lượt xoay tương ứng. Trong bảng: chữ = ký tự đã ghi; số = lượt xoay điền vào ô.',
+        'cs.editorHelp': 'Nhấp vào ô để chọn làm lỗ khoét. Mỗi quỹ đạo 4 ô (do xoay 90°) chỉ được chọn <strong>đúng 1 ô</strong>.',
+    },
+    en: {
+        'cs.rules': `<p>A $2m \\times 2m$ grille has <strong>$m^2$ holes</strong> placed so that rotating it by 0°, 90°, 180°, 270° uncovers <strong>every cell exactly once</strong>.</p>
+<p>The plaintext is written into the holes over the 4 rotations, then the whole grid is read row by row to get the ciphertext. Unused cells (when the text is shorter) are filled with <strong>–</strong>.</p>`,
+        'cs.ex': `<p>An $8 \\times 8$ grille: $m = 4$, $h = 16$ holes; 4 turns $\\times\\ 16 = 64$ cells — the whole grid.</p>
+<p>Number of keys $N = 4^{16} = 4\\,294\\,967\\,296$ — more than 4 billion.</p>
+<p>Orbit of cell $(0, 1)$: $(0, 1) \\to (1, 7) \\to (7, 6) \\to (6, 0)$ — only 1 of these 4 cells may be a hole.</p>`,
+        'cs.fGrid': `Grid size`,
+        'cs.fOrbit': `Orbit of a cell under 90° rotation`,
+        'cs.fKeys': `Number of keys`,
+        'cs.fGridCap': `Each turn writes $h$ letters; 4 turns cover exactly $n^2$ cells.`,
+        'cs.fOrbitCap': `Exactly 1 hole is cut in each orbit of 4 cells.`,
+        'cs.fKeysCap': `Each orbit offers 4 choices for the hole.`,
+        'cs.vn': `side of the grid (cells per row)`,
+        'cs.vm': `half the side of the grid`,
+        'cs.vh': `number of holes`,
+        'cs.vrc': `row and column of a cell, counted from 0`,
+        'cs.vN': `number of different grilles (keys)`,
+        'cs.anim': 'Rotating grille animation',
+        'cs.rotate': 'Rotating the grille to {a}...',
+        'cs.cells': '${n} \\times {n} = {c}$ cells, ${h}$ holes $\\times$ 4 turns',
+        'cs.legend': 'Coloured cells are the holes of the matching rotation. In the table: letter = written letter; number = rotation that filled the cell.',
+        'cs.editorHelp': 'Click cells to make holes. In each orbit of 4 cells (from 90° rotation) select <strong>exactly 1 cell</strong>.',
+    },
+    ru: {
+        'cs.rules': `<p>Используется трафарет $2m \\times 2m$ с <strong>$m^2$ прорезями</strong>, расположенными так, что при поворотах на 0°, 90°, 180°, 270° прорези открывают <strong>каждую клетку ровно один раз</strong>.</p>
+<p>Открытый текст вписывается в прорези за 4 поворота, затем вся решётка читается по строкам — получается шифртекст. Незаполненные клетки (если текст короче) заполняются символом <strong>–</strong>.</p>`,
+        'cs.ex': `<p>Решётка $8 \\times 8$: $m = 4$, $h = 16$ прорезей; 4 поворота $\\times\\ 16 = 64$ клетки — вся решётка.</p>
+<p>Число ключей $N = 4^{16} = 4\\,294\\,967\\,296$ — более 4 млрд.</p>
+<p>Орбита клетки $(0, 1)$: $(0, 1) \\to (1, 7) \\to (7, 6) \\to (6, 0)$ — прорезь можно сделать только в одной из этих 4 клеток.</p>`,
+        'cs.fGrid': `Размер решётки`,
+        'cs.fOrbit': `Орбита клетки при повороте на 90°`,
+        'cs.fKeys': `Число ключей`,
+        'cs.fGridCap': `За каждый поворот вписывается $h$ букв; 4 поворота покрывают ровно $n^2$ клеток.`,
+        'cs.fOrbitCap': `В каждой орбите из 4 клеток делается ровно 1 прорезь.`,
+        'cs.fKeysCap': `В каждой орбите 4 варианта положения прорези.`,
+        'cs.vn': `сторона решётки (клеток в строке)`,
+        'cs.vm': `половина стороны решётки`,
+        'cs.vh': `число прорезей`,
+        'cs.vrc': `строка и столбец клетки, считая с 0`,
+        'cs.vN': `число различных трафаретов (ключей)`,
+        'cs.anim': 'Анимация поворота решётки',
+        'cs.rotate': 'Поворот решётки на {a}...',
+        'cs.cells': '${n} \\times {n} = {c}$ клеток, ${h}$ прорезей $\\times$ 4 поворота',
+        'cs.legend': 'Цветные клетки — прорези соответствующего поворота. В таблице: буква — записанный символ; число — поворот, на котором заполнена клетка.',
+        'cs.editorHelp': 'Нажимайте на клетки, чтобы сделать прорези. В каждой орбите из 4 клеток (поворот на 90°) нужно выбрать <strong>ровно 1 клетку</strong>.',
+    },
+});
+
 // ==================== CARDANO GRILLE (Решетка Кардано) ====================
 
 const CARDANO_LETTERS = 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ';
@@ -123,7 +196,7 @@ function handleCardanoInputWithCursor(textarea, showAlert = true) {
         const list = [...invalidChars].slice(0, 5).join(', ');
         const more = invalidChars.size > 5 ? '...' : '';
         GrassCCT.showMessage(
-            `Ký tự không hợp lệ đã bị loại bỏ: ${list}${more}. Chỉ chấp nhận А-Я, dấu cách, và '-'.`,
+            I18N.t('cd.invalid', { c: list + more }),
             'error'
         );
     }
@@ -217,7 +290,7 @@ function renderCardanoTemplate() {
     const headFont = HEAD_FONT[n] || 12;
     const rowLabelW = ROW_LABEL_W[n] || 30;
 
-    let html = `<div class="overflow-x-auto pb-2">
+    let html = `<div class="scroll-x">
         <table class="table-encrypt mx-auto" style="table-layout: fixed; width: auto;">
             <thead><tr>
                 <th class="bg-violet-100 dark:bg-violet-900/30 text-center"
@@ -243,10 +316,10 @@ function renderCardanoTemplate() {
             if (ch) {
                 content = ch;
                 contentCls += isPad
-                    ? ' text-gray-400 dark:text-gray-500'
-                    : (isEncrypt ? ' text-violet-700 dark:text-violet-300' : ' text-gray-900 dark:text-white');
+                    ? ' text-muted'
+                    : (isEncrypt ? ' text-violet-700 dark:text-violet-300' : ' text-fg');
             } else {
-                content = `<span class="font-mono text-gray-500 dark:text-gray-400"
+                content = `<span class="font-mono text-muted"
                     style="font-size:${headFont}px;">${rot >= 0 ? rot : ''}</span>`;
             }
 
@@ -258,20 +331,20 @@ function renderCardanoTemplate() {
     html += `</tbody></table></div>`;
 
     html += `
-        <div class="mt-3 flex flex-wrap gap-3 text-xs text-gray-500 dark:text-gray-400 items-center">
+        <div class="mt-3 flex flex-wrap gap-3 text-xs text-muted items-center">
             ${[0, 1, 2, 3].map(k => `
                 <span class="flex items-center gap-1.5">
                     <span class="inline-block w-3 h-3 rounded ${CARDANO_ROT_COLORS[k]}"></span>
-                    Lượt ${k + 1} — ${CARDANO_ROT_NAMES[k]}
+                    ${I18N.t('anim.turn', { n: k + 1 })} — ${CARDANO_ROT_NAMES[k]}
                 </span>
             `).join('')}
             <span class="text-gray-300 dark:text-gray-600">|</span>
-            <span>${n}×${n} = ${n * n} ô · ${holes} lỗ × 4 lượt</span>
+            <span>${GrassMath.text(I18N.t('cs.cells', { n, c: n * n, h: holes }))}</span>
         </div>
-        <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+        <p class="mt-2 text-xs text-muted">
             <i class="fas fa-info-circle mr-1"></i>
-            Ô có màu = lỗ khoét của lượt xoay tương ứng. Trong bảng: chữ = ký tự đã ghi; số = lượt xoay điền vào ô.
-            ${isEncrypt ? 'Ký tự <strong>–</strong> (xám) là ô đệm trống.' : ''}
+            ${I18N.t('cs.legend')}
+            ${isEncrypt ? I18N.t('tpl.legendPad') : ''}
         </p>
     `;
 
@@ -320,22 +393,13 @@ function updateCardanoUI() {
     const modeEncrypt = document.getElementById('mode-encrypt');
     const modeDecrypt = document.getElementById('mode-decrypt');
 
-    if (inputLabel) inputLabel.textContent = isEncrypt ? 'Văn bản gốc' : 'Văn bản mã hoá';
-    if (outputLabel) outputLabel.textContent = isEncrypt ? 'Văn bản mã hoá' : 'Văn bản gốc';
-    if (input) {
-        input.placeholder = isEncrypt
-            ? 'Nhập văn bản tiếng Nga (ví dụ: ПРИВЕТ)'
-            : 'Nhập văn bản đã mã hoá';
-    }
+    if (inputLabel) inputLabel.textContent = I18N.t(isEncrypt ? 'io.plain' : 'io.cipher');
+    if (outputLabel) outputLabel.textContent = I18N.t(isEncrypt ? 'io.cipher' : 'io.plain');
+    if (input) input.placeholder = I18N.t(isEncrypt ? 'cd.phPlain' : 'cd.phCipher');
 
     if (modeEncrypt && modeDecrypt) {
-        if (isEncrypt) {
-            modeEncrypt.className = 'px-4 py-2 bg-red-500 border-2 border-red-500 text-white rounded-lg text-sm font-medium transition-colors shadow-md';
-            modeDecrypt.className = 'px-4 py-2 bg-transparent border-2 border-blue-400 text-blue-500 dark:text-blue-400 rounded-lg text-sm font-medium transition-colors hover:bg-blue-50 dark:hover:bg-blue-900/20';
-        } else {
-            modeDecrypt.className = 'px-4 py-2 bg-blue-500 border-2 border-blue-500 text-white rounded-lg text-sm font-medium transition-colors shadow-md';
-            modeEncrypt.className = 'px-4 py-2 bg-transparent border-2 border-red-400 text-red-500 dark:text-red-400 rounded-lg text-sm font-medium transition-colors hover:bg-red-50 dark:hover:bg-red-900/20';
-        }
+        modeEncrypt.setAttribute('aria-pressed', String(isEncrypt));
+        modeDecrypt.setAttribute('aria-pressed', String(!isEncrypt));
     }
 }
 
@@ -402,7 +466,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (newTemplateBtn) newTemplateBtn.addEventListener('click', function () {
         regenerateCardanoTemplate();
-        GrassCCT.showMessage('Đã tạo template mới!', 'success');
+        GrassCCT.showMessage(I18N.t('tpl.created'), 'success');
         resetCardanoAnimation();
     });
 
@@ -414,7 +478,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (input) input.value = '';
         if (output) output.value = '';
         currentCardanoResult = null;
-        GrassCCT.showMessage('Đã xoá nội dung!', 'info');
+        GrassCCT.showMessage(I18N.t('msg.cleared'), 'info');
         updateCardanoOutput();
         resetCardanoAnimation();
     });
@@ -671,7 +735,7 @@ async function animateStepForward(step) {
     const grille = document.getElementById('anim-grille');
 
     if (step > 0) {
-        setAnimStatus(`<i class="fas fa-rotate mr-1"></i>Xoay lưới sang ${step * 90}°...`);
+        setAnimStatus(`<i class="fas fa-rotate mr-1"></i>${I18N.t('cs.rotate', { a: step * 90 + '°' })}`);
         showBadge(`${step * 90}°`);
         if (grille) grille.style.transform = `rotate(${step * 90}deg)`;
         await animSleep(1050);
@@ -680,7 +744,7 @@ async function animateStepForward(step) {
         await animSleep(280);
     }
 
-    setAnimStatus(`<i class="fas fa-pen mr-1"></i>Điền ký tự vào lỗ khoét — Lượt ${step + 1} (${step * 90}°)`);
+    setAnimStatus(`<i class="fas fa-pen mr-1"></i>${I18N.t('anim.fill', { n: step + 1, a: step * 90 + '°' })}`);
     await fillStepItems(step);
 
     markStepDone(step);
@@ -695,8 +759,8 @@ async function finishAnimation() {
     const isDecrypt = currentModeGlobal === 'decrypt';
 
     const msg = isDecrypt
-        ? 'Hoàn tất 4 lượt — Đã đọc xong bản rõ...'
-        : 'Hoàn tất 4 lượt — Đang đọc lưới theo hàng...';
+        ? I18N.t('anim.doneDec')
+        : I18N.t('anim.doneEnc');
     setAnimStatus(`<i class="fas fa-check-circle mr-1 text-emerald-500"></i>${msg}`);
     await animSleep(500);
 
@@ -707,8 +771,8 @@ async function finishAnimation() {
     showAnimResult(animOrderCache, cardanoTemplate.length);
 
     const doneMsg = isDecrypt
-        ? 'Bản rõ đã sẵn sàng! Dùng nút bên dưới để xem lại từng lượt.'
-        : 'Bản mã đã sẵn sàng! Dùng nút bên dưới để xem lại từng lượt.';
+        ? I18N.t('anim.readyDec')
+        : I18N.t('anim.readyEnc');
     setAnimStatus(`<i class="fas fa-flag-checkered mr-1 text-violet-500"></i>${doneMsg}`);
 }
 
@@ -720,7 +784,7 @@ async function playCardanoAnimation() {
     const isDecrypt = currentModeGlobal === 'decrypt';
 
     if (!text || !text.trim()) {
-        GrassCCT.showMessage('Nhập văn bản trước khi chạy hoạt ảnh!', 'warning');
+        GrassCCT.showMessage(I18N.t('anim.needText'), 'warning');
         return;
     }
     if (animPlaying) return;
@@ -758,7 +822,7 @@ async function playCardanoAnimation() {
 
     currentAnimStep = -1;
 
-    setAnimStatus('<i class="fas fa-hourglass-start mr-1"></i>Chuẩn bị...');
+    setAnimStatus('<i class="fas fa-hourglass-start mr-1"></i>' + I18N.t('anim.prepare'));
     await animSleep(500);
 
     for (let s = 0; s < 4; s++) {
@@ -829,12 +893,12 @@ async function goToPrevStep() {
         const angle = currentAnimStep * 90;
         showBadge(`${angle}°`);
         if (grille) grille.style.transform = `rotate(${angle}deg)`;
-        setAnimStatus(`<i class="fas fa-rotate-left mr-1"></i>Lùi về lượt ${currentAnimStep + 1} (${angle}°)`);
+        setAnimStatus(`<i class="fas fa-rotate-left mr-1"></i>${I18N.t('anim.backTo', { n: currentAnimStep + 1, a: angle + '°' })}`);
         await animSleep(1050);
     } else {
         showBadge('0°');
         if (grille) grille.style.transform = 'rotate(0deg)';
-        setAnimStatus('<i class="fas fa-rotate-left mr-1"></i>Đã lùi về trạng thái ban đầu');
+        setAnimStatus('<i class="fas fa-rotate-left mr-1"></i>' + I18N.t('anim.backStart'));
         await animSleep(650);
     }
 
@@ -893,21 +957,21 @@ function showAnimResult(order, n) {
     const pad = order.length - nonPad;
 
     const label = isDecrypt
-        ? 'Bản rõ (đọc theo 4 lượt xoay)'
-        : 'Bản mã (đọc theo hàng)';
+        ? I18N.t('anim.resPlain')
+        : I18N.t('anim.resCipher');
     const note = isDecrypt
-        ? `Đã đọc ${order.length} ký tự từ bản mã qua 4 lượt`
-        : `${nonPad} ký tự thực + ${pad} ký tự "–" (xám, trên lưới)`;
+        ? I18N.t('anim.readN', { n: order.length })
+        : I18N.t('anim.padInfo', { n: nonPad, p: pad });
 
     resultEl.innerHTML = `
         <div class="p-4 bg-violet-50 dark:bg-violet-900/20 rounded-lg border border-violet-200 dark:border-violet-800/50">
-            <div class="text-xs uppercase tracking-wider font-bold text-violet-600 dark:text-violet-400 mb-2">
+            <div class="text-xs font-bold text-violet-600 dark:text-violet-400 mb-2">
                 <i class="fas fa-file-lines mr-1"></i>${label}
             </div>
             <div class="flex flex-wrap gap-1 mb-3">
                 ${chunks.map(ch => `<span class="anim-chunk">${ch}</span>`).join('')}
             </div>
-            <div class="text-xs text-gray-500 dark:text-gray-400">
+            <div class="text-xs text-muted">
                 <i class="fas fa-info-circle mr-1"></i>
                 ${note}
             </div>
@@ -985,7 +1049,7 @@ function renderCustomGrid() {
     const hf = HEAD_FONT[n] || 12;
     const rw = ROW_LABEL_W[n] || 28;
 
-    let html = `<div class="overflow-x-auto pb-2">
+    let html = `<div class="scroll-x">
         <table class="table-encrypt mx-auto" style="table-layout: fixed; width: auto;">
             <thead><tr>
                 <th class="bg-violet-100 dark:bg-violet-900/30 text-center"
@@ -1137,7 +1201,7 @@ function applyCustomTemplate() {
     const required = n * n / 4;
     if (editorSelection.size !== required) {
         GrassCCT.showMessage(
-            `Cần chọn đúng ${required} ô — bạn đang chọn ${editorSelection.size}`,
+            I18N.t('tpl.need', { req: required, n: editorSelection.size }),
             'warning'
         );
         return;
@@ -1151,5 +1215,58 @@ function applyCustomTemplate() {
     updateCardanoOutput();
     resetCardanoAnimation();
     closeCustomEditor();
-    GrassCCT.showMessage('Đã áp dụng template tự khoét!', 'success');
+    GrassCCT.showMessage(I18N.t('tpl.applied'), 'success');
 }
+
+// Đổi ngôn ngữ → vẽ lại nhãn, lưới và kết quả hoạt ảnh
+document.addEventListener('langchange', () => {
+    updateCardanoUI();
+    renderCardanoTemplate();
+});
+
+// Phần quy tắc (công thức KaTeX) — dựng bằng module chung js/math.js
+GrassMath.mountRules('[data-rules="cardano"]', {
+    rules: 'cs.rules',
+    example: 'cs.ex',
+    math: {
+        cards: [
+            { icon: 'fa-border-all', label: 'cs.fGrid', cap: 'cs.fGridCap', tex: String.raw`n = 2m, \qquad h = m^2, \qquad 4h = n^2` },
+            { icon: 'fa-key', label: 'cs.fKeys', cap: 'cs.fKeysCap', tex: String.raw`N = 4^{h} = 4^{m^2}` },
+            { icon: 'fa-rotate', label: 'cs.fOrbit', cap: 'cs.fOrbitCap', wide: true, tex: String.raw`(r, c) \to (c,\ n-1-r) \to (n-1-r,\ n-1-c) \to (n-1-c,\ r)` },
+        ],
+        alphabet: false,
+        vars: [['n', 'cs.vn'], ['m', 'cs.vm'], ['h', 'cs.vh'], ['(r, c)', 'cs.vrc'], ['N', 'cs.vN']],
+    },
+});
+
+// Câu (và lưới) truyền sang từ trang "Thử tất cả": ?text=…&holes=0101… (n² ký tự, 1 = ô đục lỗ).
+// Đăng ký sau trình khởi tạo nên chạy sau nó. Lưới chỉ được nhận khi hợp lệ: đúng n²/4 lỗ, mỗi quỹ đạo quay đúng 1 lỗ.
+document.addEventListener('DOMContentLoaded', () => {
+    const carried = GrassCCT.urlParam('text');
+    const holes = GrassCCT.urlParam('holes', 400);
+    const input = document.getElementById('cardano-input');
+    const sizeSelect = document.getElementById('grid-size');
+    if (!carried && !holes) return;
+
+    const n = Math.round(Math.sqrt(holes.length));
+    const sizeOk = sizeSelect && [...sizeSelect.options].some(o => parseInt(o.value) === n);
+    if (/^[01]+$/.test(holes) && n * n === holes.length && n % 2 === 0 && sizeOk) {
+        const template = Array.from({ length: n }, (_, r) => [...holes.slice(r * n, (r + 1) * n)].map(b => b === '1'));
+        let valid = countHoles(template) === n * n / 4;
+        for (let r = 0; valid && r < n; r++) {
+            for (let c = 0; valid && c < n; c++) valid = rotationForCell(template, r, c) !== -1;
+        }
+        if (valid) {
+            cardanoGridSize = n;
+            sizeSelect.value = String(n);
+            cardanoTemplate = template;
+        }
+    }
+
+    if (carried && input) {
+        input.value = carried;
+        handleCardanoInputWithCursor(input, false);
+    }
+    updateCardanoOutput();
+    resetCardanoAnimation();
+});

@@ -1,296 +1,59 @@
 <!DOCTYPE html>
-<html lang="vi" class="light">
+<html lang="vi" class="i18n-pending">
 
 <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Grass CCT – Grass CCT</title>
     <script>
+        // Áp dụng theme + ngôn ngữ trước khi vẽ để tránh nháy
         (function () {
+            var d = document.documentElement;
             try {
                 var s = localStorage.getItem('theme');
-                var d = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                if (s === 'dark' || (!s && d)) document.documentElement.classList.add('dark');
+                if (s === 'dark' || (!s && window.matchMedia('(prefers-color-scheme: dark)').matches)) d.classList.add('dark');
+                var l = localStorage.getItem('lang');
+                if (l) d.lang = l;
+                if (localStorage.getItem('sidebar') === 'collapsed') d.classList.add('sidebar-collapsed');
             } catch (e) { }
+            setTimeout(function () { d.classList.remove('i18n-pending'); }, 1500);
         })();
     </script>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Grass CCT – Mã hoá tiếng Nga</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <link rel="stylesheet" href="css/output.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" />
+    <link rel="stylesheet" href="css/output.css?v=3a53f948" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
 </head>
 
-<body class="bg-amber-50 dark:bg-gray-900 flex flex-col">
-    <!-- Navbar -->
-    <div id="navbar-placeholder"></div>
-
-    <!-- Sidebar (drawer) -->
-    <div id="sidebar-placeholder"></div>
-
-    <main class="max-w-screen-xl mx-auto p-6 flex-1 w-full">
-        <div class="text-center mb-12">
-            <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">
-                Chọn phương pháp mã hoá
-            </h1>
-            <p class="text-lg text-gray-600 dark:text-gray-400">
-                Mã hoá và giải mã văn bản tiếng Nga với các thuật toán cổ điển
-            </p>
-            <div class="mt-4 inline-flex flex-wrap items-center justify-center gap-2">
-                <span
-                    class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full text-sm">
-                    <i class="fas fa-right-left mr-1"></i> Ё → Е
-                </span>
-                <span
-                    class="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full text-sm">
-                    <i class="fas fa-circle mr-1"></i> Cụm 5 ký tự
-                </span>
-                <span
-                    class="px-3 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-full text-sm">
-                    <i class="fas fa-font mr-1"></i> Chỉ А-Я và dấu cách
-                </span>
+<body>
+    <main class="page !space-y-8">
+        <section class="text-center pt-2 sm:pt-6">
+            <span class="chip mb-4"><i class="fas fa-shield-halved text-brand"></i><span id="home-count"></span></span>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-fg" data-i18n="home.title"></h1>
+            <p class="mt-3 max-w-2xl mx-auto text-base sm:text-lg text-muted" data-i18n="home.subtitle"></p>
+            <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
+                <span class="chip"><i class="fas fa-right-left text-brand"></i><span data-i18n="conv.yoShort"></span></span>
+                <span class="chip"><i class="fas fa-grip text-brand"></i><span data-i18n="conv.groupsShort"></span></span>
+                <span class="chip"><i class="fas fa-font text-brand"></i><span data-i18n="conv.lettersShort"></span></span>
             </div>
-        </div>
+            <a href="pages/try.html" class="btn btn-soft mt-5"><i class="fas fa-flask"></i><span data-i18n="try.title"></span></a>
+        </section>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto items-stretch">
-            <!-- Caesar — Blue -->
-            <div id="caesar"
-                class="bg-blue-50 dark:bg-gray-800 rounded-xl shadow-lg border border-blue-200 dark:border-gray-700 hover:shadow-xl hover:scale-105 transition-all duration-300 p-6 flex flex-col">
-                <div class="flex justify-between items-start mb-3">
-                    <span
-                        class="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                        <i class="fas fa-arrow-right-arrow-left text-blue-600 dark:text-blue-400 text-xl"></i>
-                    </span>
-                    <span
-                        class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">
-                        Dịch chuyển
-                    </span>
-                </div>
-                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Caesar</h3>
-                <p class="text-gray-600 dark:text-gray-400 mb-4 flex-1">Dịch chuyển các chữ cái theo số bước (shift)</p>
-                <div>
-                    <a href="pages/caesar.html"
-                        class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors">
-                        Sử dụng <i class="fas fa-arrow-right ml-2"></i>
-                    </a>
-                </div>
-            </div>
+        <div id="home-filters" class="flex flex-wrap justify-center gap-2" role="toolbar"></div>
 
-            <!-- Atbash — Fuchsia -->
-            <div id="atbash"
-                class="bg-fuchsia-50 dark:bg-gray-800 rounded-xl shadow-lg border border-fuchsia-200 dark:border-gray-700 hover:shadow-xl hover:scale-105 transition-all duration-300 p-6 flex flex-col">
-                <div class="flex justify-between items-start mb-3">
-                    <span
-                        class="w-12 h-12 rounded-full bg-fuchsia-100 dark:bg-fuchsia-900/30 flex items-center justify-center">
-                        <i class="fas fa-retweet text-fuchsia-600 dark:text-fuchsia-400 text-xl"></i>
-                    </span>
-                    <span
-                        class="bg-fuchsia-100 text-fuchsia-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-fuchsia-900 dark:text-fuchsia-300">
-                        Đảo ngược
-                    </span>
-                </div>
-                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Atbash</h3>
-                <p class="text-gray-600 dark:text-gray-400 mb-4 flex-1">Đảo ngược bảng chữ cái (А↔Я, Б↔Ю, ...)</p>
-                <div>
-                    <a href="pages/atbash.html"
-                        class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-fuchsia-600 rounded-lg hover:bg-fuchsia-700 transition-colors">
-                        Sử dụng <i class="fas fa-arrow-right ml-2"></i>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Polybius — Green -->
-            <div id="polybius"
-                class="bg-green-50 dark:bg-gray-800 rounded-xl shadow-lg border border-green-200 dark:border-gray-700 hover:shadow-xl hover:scale-105 transition-all duration-300 p-6 flex flex-col">
-                <div class="flex justify-between items-start mb-3">
-                    <span
-                        class="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                        <i class="fas fa-table-cells text-green-600 dark:text-green-400 text-xl"></i>
-                    </span>
-                    <span
-                        class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-green-900 dark:text-green-300">
-                        Bảng 6×6
-                    </span>
-                </div>
-                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Polybius</h3>
-                <p class="text-gray-600 dark:text-gray-400 mb-4 flex-1">Mã hoá bằng bảng chữ cái 6×6</p>
-                <div>
-                    <a href="pages/polybius.html"
-                        class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors">
-                        Sử dụng <i class="fas fa-arrow-right ml-2"></i>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Trithemius — Indigo -->
-            <div id="trithemius"
-                class="bg-indigo-50 dark:bg-gray-800 rounded-xl shadow-lg border border-indigo-200 dark:border-gray-700 hover:shadow-xl hover:scale-105 transition-all duration-300 p-6 flex flex-col">
-                <div class="flex justify-between items-start mb-3">
-                    <span
-                        class="w-12 h-12 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
-                        <i class="fas fa-chart-line text-indigo-600 dark:text-indigo-400 text-xl"></i>
-                    </span>
-                    <span
-                        class="bg-indigo-100 text-indigo-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-indigo-900 dark:text-indigo-300">
-                        Tăng dần
-                    </span>
-                </div>
-                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Trithemius</h3>
-                <p class="text-gray-600 dark:text-gray-400 mb-4 flex-1">Shift tăng dần theo vị trí ký tự</p>
-                <div>
-                    <a href="pages/trithemius.html"
-                        class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors">
-                        Sử dụng <i class="fas fa-arrow-right ml-2"></i>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Bellaso — Pink -->
-            <div id="bellaso"
-                class="bg-pink-50 dark:bg-gray-800 rounded-xl shadow-lg border border-pink-200 dark:border-gray-700 hover:shadow-xl hover:scale-105 transition-all duration-300 p-6 flex flex-col">
-                <div class="flex justify-between items-start mb-3">
-                    <span
-                        class="w-12 h-12 rounded-full bg-pink-100 dark:bg-pink-900/30 flex items-center justify-center">
-                        <i class="fas fa-key text-pink-600 dark:text-pink-400 text-xl"></i>
-                    </span>
-                    <span
-                        class="bg-pink-100 text-pink-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-pink-900 dark:text-pink-300">
-                        Vigenère
-                    </span>
-                </div>
-                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Bellaso</h3>
-                <p class="text-gray-600 dark:text-gray-400 mb-4 flex-1">Mã hoá đa bảng chữ cái với khoá</p>
-                <div>
-                    <a href="pages/bellaso.html"
-                        class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-pink-600 rounded-lg hover:bg-pink-700 transition-colors">
-                        Sử dụng <i class="fas fa-arrow-right ml-2"></i>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Vigenère Autokey — Orange -->
-            <div id="vigenere-autokey"
-                class="bg-orange-50 dark:bg-gray-800 rounded-xl shadow-lg border border-orange-200 dark:border-gray-700 hover:shadow-xl hover:scale-105 transition-all duration-300 p-6 flex flex-col">
-                <div class="flex justify-between items-start mb-3">
-                    <span
-                        class="w-12 h-12 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
-                        <i class="fas fa-lock text-orange-600 dark:text-orange-400 text-xl"></i>
-                    </span>
-                    <span
-                        class="bg-orange-100 text-orange-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-orange-900 dark:text-orange-300">
-                        Autokey
-                    </span>
-                </div>
-                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Vigenère Autokey</h3>
-                <p class="text-gray-600 dark:text-gray-400 mb-4 flex-1">Gamma = Khoá + Văn bản (tự động)</p>
-                <div>
-                    <a href="pages/vigenere-autokey.html"
-                        class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-orange-600 rounded-lg hover:bg-orange-700 transition-colors">
-                        Sử dụng <i class="fas fa-arrow-right ml-2"></i>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Vigenère Ciphertext — Cyan -->
-            <div id="vigenere-ctkey"
-                class="bg-cyan-50 dark:bg-gray-800 rounded-xl shadow-lg border border-cyan-200 dark:border-gray-700 hover:shadow-xl hover:scale-105 transition-all duration-300 p-6 flex flex-col">
-                <div class="flex justify-between items-start mb-3">
-                    <span
-                        class="w-12 h-12 rounded-full bg-cyan-100 dark:bg-cyan-900/30 flex items-center justify-center">
-                        <i class="fas fa-lock-open text-cyan-600 dark:text-cyan-400 text-xl"></i>
-                    </span>
-                    <span
-                        class="bg-cyan-100 text-cyan-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-cyan-900 dark:text-cyan-300">
-                        Ciphertext Key
-                    </span>
-                </div>
-                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Vigenère Ciphertext</h3>
-                <p class="text-gray-600 dark:text-gray-400 mb-4 flex-1">Gamma = Khoá + Bản mã (tự động)</p>
-                <div>
-                    <a href="pages/vigenere-ctkey.html"
-                        class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-cyan-600 rounded-lg hover:bg-cyan-700 transition-colors">
-                        Sử dụng <i class="fas fa-arrow-right ml-2"></i>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Cardan Grille — Violet -->
-            <div id="cardano"
-                class="bg-violet-50 dark:bg-gray-800 rounded-xl shadow-lg border border-violet-200 dark:border-gray-700 hover:shadow-xl hover:scale-105 transition-all duration-300 p-6 flex flex-col">
-                <div class="flex justify-between items-start mb-3">
-                    <span
-                        class="w-12 h-12 rounded-full bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
-                        <i class="fas fa-border-all text-violet-600 dark:text-violet-400 text-xl"></i>
-                    </span>
-                    <span
-                        class="bg-violet-100 text-violet-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-violet-900 dark:text-violet-300">
-                        Xoay lưới
-                    </span>
-                </div>
-                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Cardan Grille (vuông)</h3>
-                <p class="text-gray-600 dark:text-gray-400 mb-4 flex-1">Lưới khoét xoay 4 vị trí — Решетка Кардано</p>
-                <div>
-                    <a href="pages/cardano.html"
-                        class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-violet-600 rounded-lg hover:bg-violet-700 transition-colors">
-                        Sử dụng <i class="fas fa-arrow-right ml-2"></i>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Cardano Rectangle — Emerald -->
-            <div id="cardano-rect"
-                class="bg-emerald-50 dark:bg-gray-800 rounded-xl shadow-lg border border-emerald-200 dark:border-gray-700 hover:shadow-xl hover:scale-105 transition-all duration-300 p-6 flex flex-col">
-                <div class="flex justify-between items-start mb-3">
-                    <span
-                        class="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
-                        <i class="fas fa-table-cells-large text-emerald-600 dark:text-emerald-400 text-xl"></i>
-                    </span>
-                    <span
-                        class="bg-emerald-100 text-emerald-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-emerald-900 dark:text-emerald-300">
-                        Chữ nhật
-                    </span>
-                </div>
-                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Cardan Grille (chữ nhật)</h3>
-                <p class="text-gray-600 dark:text-gray-400 mb-4 flex-1">Lưới chữ nhật 4×6, 6×8, 6×10 — 4 vị trí biến đổi
-                </p>
-                <div>
-                    <a href="pages/cardano-rect.html"
-                        class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors">
-                        Sử dụng <i class="fas fa-arrow-right ml-2"></i>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Playfair — Blue -->
-            <div id="playfair"
-                class="bg-blue-50 dark:bg-gray-800 rounded-xl shadow-lg border border-blue-200 dark:border-gray-700 hover:shadow-xl hover:scale-105 transition-all duration-300 p-6 flex flex-col">
-                <div class="flex justify-between items-start mb-3">
-                    <span
-                        class="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                        <i class="fas fa-clone text-blue-600 dark:text-blue-400 text-xl"></i>
-                    </span>
-                    <span
-                        class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">
-                        Cặp ký tự
-                    </span>
-                </div>
-                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Playfair</h3>
-                <p class="text-gray-600 dark:text-gray-400 mb-4 flex-1">Mã hoá digraph trên lưới 6×5 — bỏ Ё, Й, Ъ</p>
-                <div>
-                    <a href="pages/playfair.html"
-                        class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors">
-                        Sử dụng <i class="fas fa-arrow-right ml-2"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
+        <div id="home-grid" class="space-y-8"></div>
     </main>
 
-    <!-- Footer -->
-    <div id="footer-placeholder"></div>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
-    <script src="js/navbar.js"></script>
-    <script src="js/sidebar.js"></script>
-    <script src="js/main.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script src="js/i18n.js?v=3a53f948"></script>
+    <script src="js/main.js?v=3a53f948"></script>
+    <script src="js/math.js?v=3a53f948"></script>
+    <script src="js/ciphers.js?v=3a53f948"></script>
+    <script src="js/layout.js?v=3a53f948"></script>
+    <script src="js/home.js?v=3a53f948"></script>
 </body>
 
 </html>

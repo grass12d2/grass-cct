@@ -1,677 +1,107 @@
-// Mã hoá Bellaso (Vigenère với khoá)
-function bellasoEncrypt(text, key = 'ТРАВА') {
-    const processed = GrassCCT.processInput(text);
-    let result = '';
-    const upper = GrassCCT.RUSSIAN_ALPHABET;
-    const lower = GrassCCT.RUSSIAN_ALPHABET_LOWER;
-    const len = upper.length;
+// ==================== BELLASO (Vigenère với khoá lặp) ====================
+// c_i = (p_i + k_{i mod m}) mod 32, k = chỉ số chữ cái của khoá (А=0)
+(function () {
+    'use strict';
+    const { A, mod, tabula, ioRows } = CipherKit;
+    const { t } = I18N;
+    const esc = GrassCCT.escapeHtml;
+    const MAX_ROWS = 64;
+    const DEFAULT_KEY = 'ТРАВА';
 
-    let normalizedKey = key.toUpperCase();
-    normalizedKey = normalizedKey.replace(/[^А-Я]/g, '');
-    if (normalizedKey.length === 0) normalizedKey = 'ТРАВА';
-
-    let keyIndex = 0;
-    for (let char of processed) {
-        if (char === ' ') {
-            result += ' ';
-            continue;
+    function run(s, key, enc) {
+        let out = '';
+        for (let i = 0; i < s.length; i++) {
+            const k = A.indexOf(key[i % key.length]);
+            out += A[mod(A.indexOf(s[i]) + (enc ? k : -k))];
         }
-
-        const keyChar = normalizedKey[keyIndex % normalizedKey.length];
-        let shift = upper.indexOf(keyChar);
-        if (shift === -1) shift = 0;
-        keyIndex++;
-
-        if (upper.includes(char)) {
-            const index = upper.indexOf(char);
-            result += upper[(index + shift) % len];
-        } else if (lower.includes(char)) {
-            const index = lower.indexOf(char);
-            result += lower[(index + shift) % len];
-        } else {
-            result += char;
-        }
-    }
-    return result;
-}
-
-// Giải mã Bellaso
-function bellasoDecrypt(text, key = 'ТРАВА') {
-    const processed = text;
-    let result = '';
-    const upper = GrassCCT.RUSSIAN_ALPHABET;
-    const lower = GrassCCT.RUSSIAN_ALPHABET_LOWER;
-    const len = upper.length;
-
-    let normalizedKey = key.toUpperCase();
-    normalizedKey = normalizedKey.replace(/[^А-Я]/g, '');
-    if (normalizedKey.length === 0) normalizedKey = 'ТРАВА';
-
-    let keyIndex = 0;
-    for (let char of processed) {
-        if (char === ' ') {
-            result += ' ';
-            continue;
-        }
-
-        const keyChar = normalizedKey[keyIndex % normalizedKey.length];
-        let shift = upper.indexOf(keyChar);
-        if (shift === -1) shift = 0;
-        keyIndex++;
-
-        if (upper.includes(char)) {
-            const index = upper.indexOf(char);
-            result += upper[(index - shift + len) % len];
-        } else if (lower.includes(char)) {
-            const index = lower.indexOf(char);
-            result += lower[(index - shift + len) % len];
-        } else {
-            result += char;
-        }
-    }
-    return result;
-}
-
-// Tạo dữ liệu bảng Bellaso
-function generateBellasoTable(text, key = 'ТРАВА', isDecrypt = false) {
-    const table = [];
-    const upper = GrassCCT.RUSSIAN_ALPHABET;
-
-    let cleanText = text.replace(/\s/g, '');
-
-    let normalizedKey = key.toUpperCase();
-    normalizedKey = normalizedKey.replace(/[^А-Я]/g, '');
-    if (normalizedKey.length === 0) normalizedKey = 'ТРАВА';
-
-    if (cleanText.length === 0) {
-        return [];
+        return out;
     }
 
-    for (let i = 0; i < cleanText.length; i++) {
-        const inputChar = cleanText[i] || '';
-        const keyChar = normalizedKey[i % normalizedKey.length];
-        let shift = upper.indexOf(keyChar);
-        if (shift === -1) shift = 0;
+    const shiftedRow = (k, enc) => A.split('').map((_, col) => A[mod(col + (enc ? k : -k))]);
 
-        let outputChar = '';
-        if (isDecrypt) {
-            if (upper.includes(inputChar)) {
-                const index = upper.indexOf(inputChar);
-                outputChar = upper[(index - shift + upper.length) % upper.length];
-            } else {
-                outputChar = inputChar;
-            }
-        } else {
-            if (upper.includes(inputChar)) {
-                const index = upper.indexOf(inputChar);
-                outputChar = upper[(index + shift) % upper.length];
-            } else {
-                outputChar = inputChar;
-            }
-        }
+    CipherKit.mount({
+        id: 'bellaso',
+        rules: 'bellaso.rules',
+        example: 'bellaso.ex',
+        math: {
+            enc: String.raw`C_i = (P_i + K_{i \bmod m}) \bmod 32`,
+            dec: String.raw`P_i = (C_i - K_{i \bmod m}) \bmod 32`,
+            vars: ['P', 'C', 'K', 'm', 'mod'],
+        },
+        i18n: {
+            vi: {
+                'bellaso.rules': `<p>Mã Vigenère với <strong>từ khoá lặp lại</strong>: khoá được viết lặp dưới văn bản, chữ thứ $i$ được dịch đi một số bước bằng chỉ số của chữ khoá tương ứng.</p>
+<p>Khoá để trống sẽ dùng khoá mặc định <code>ТРАВА</code>.</p>`,
+                'bellaso.ex': `<p>Khoá <code>ТРАВА</code> ($m = 5$), bản rõ <code>ПРИВЕТ</code>:</p>
+<ul><li>$i = 0$: П + Т → $(15 + 18) \\bmod 32 = 1$ → Б</li><li>$i = 1$: Р + Р → $(16 + 16) \\bmod 32 = 0$ → А</li><li>$i = 5$: khoá quay lại đầu, $K_{5 \\bmod 5} = K_0$ = Т → $(18 + 18) \\bmod 32 = 4$ → Д</li></ul>
+<p>Kết quả: <code>БАИДЕД</code>.</p>`,
+                'bellaso.keyInfo': 'Khoá {key} — {n} ký tự. Shift = chỉ số chữ cái của khoá (А=0)',
+                'bellaso.tabula': 'Bảng Vigenère theo từng bước',
+            },
+            en: {
+                'bellaso.rules': `<p>The Vigenère cipher with a <strong>repeating keyword</strong>: the key is written repeatedly under the text, and the letter at position $i$ is shifted by the index of the key letter below it.</p>
+<p>An empty key falls back to the default key <code>ТРАВА</code>.</p>`,
+                'bellaso.ex': `<p>Key <code>ТРАВА</code> ($m = 5$), plaintext <code>ПРИВЕТ</code>:</p>
+<ul><li>$i = 0$: П + Т → $(15 + 18) \\bmod 32 = 1$ → Б</li><li>$i = 1$: Р + Р → $(16 + 16) \\bmod 32 = 0$ → А</li><li>$i = 5$: the key starts over, $K_{5 \\bmod 5} = K_0$ = Т → $(18 + 18) \\bmod 32 = 4$ → Д</li></ul>
+<p>Result: <code>БАИДЕД</code>.</p>`,
+                'bellaso.keyInfo': 'Key {key} — {n} letters. Shift = index of the key letter (А=0)',
+                'bellaso.tabula': 'Vigenère table, step by step',
+            },
+            ru: {
+                'bellaso.rules': `<p>Шифр Виженера с <strong>повторяющимся ключевым словом</strong>: ключ многократно записывается под текстом, и буква на позиции $i$ сдвигается на номер стоящей под ней буквы ключа.</p>
+<p>Если ключ не задан, используется ключ по умолчанию <code>ТРАВА</code>.</p>`,
+                'bellaso.ex': `<p>Ключ <code>ТРАВА</code> ($m = 5$), открытый текст <code>ПРИВЕТ</code>:</p>
+<ul><li>$i = 0$: П + Т → $(15 + 18) \\bmod 32 = 1$ → Б</li><li>$i = 1$: Р + Р → $(16 + 16) \\bmod 32 = 0$ → А</li><li>$i = 5$: ключ начинается заново, $K_{5 \\bmod 5} = K_0$ = Т → $(18 + 18) \\bmod 32 = 4$ → Д</li></ul>
+<p>Результат: <code>БАИДЕД</code>.</p>`,
+                'bellaso.keyInfo': 'Ключ {key} — букв: {n}. Сдвиг = индекс буквы ключа (А=0)',
+                'bellaso.tabula': 'Таблица Виженера по шагам',
+            },
+        },
+        params: [{ id: 'key', type: 'letters', label: 'param.key', def: '', fallback: DEFAULT_KEY }],
+        encrypt: (s, p) => run(s, p.key, true),
+        decrypt: (s, p) => run(s, p.key, false),
 
-        const inputValue = upper.includes(inputChar) ? upper.indexOf(inputChar) + 1 : '-';
-        const outputValue = upper.includes(outputChar) ? upper.indexOf(outputChar) + 1 : '-';
+        info(ctx) {
+            const key = ctx.p.key.length > 25 ? ctx.p.key.slice(0, 25) + '…' : ctx.p.key;
+            return `<div class="alert alert-info"><i class="fas fa-key mt-0.5"></i><span class="break-all">${esc(t('bellaso.keyInfo', { key, n: ctx.p.key.length }))}</span></div>`;
+        },
 
-        table.push({
-            position: i + 1,
-            inputChar: inputChar,
-            inputValue: inputValue,
-            keyChar: keyChar,
-            keyType: 'Chữ',
-            shift: shift,
-            outputChar: outputChar,
-            outputValue: outputValue
-        });
-    }
-    return table;
-}
+        steps(ctx) {
+            const r = ioRows(ctx.mode);
+            const key = ctx.p.key;
+            return {
+                rows: [
+                    { key: 'in', label: r.in },
+                    { key: 'k', label: t('row.key') },
+                    { key: 'out', label: r.out },
+                ],
+                items: ctx.clean.split('').map((ch, i) => {
+                    const x = A.indexOf(ch);
+                    const kc = key[i % key.length];
+                    const k = A.indexOf(kc);
+                    const y = mod(x + (ctx.isEnc ? k : -k));
+                    return {
+                        in: { ch, sub: x, tone: ctx.isEnc ? 'plain' : 'cipher' },
+                        k: { ch: kc, sub: (ctx.isEnc ? '+' : '−') + k, tone: 'key' },
+                        out: { ch: A[y], sub: y, tone: ctx.isEnc ? 'cipher' : 'plain' },
+                    };
+                }),
+                note: 'detail.note0',
+            };
+        },
 
-// Render bảng Bellaso (ngang)
-function renderBellasoTableHorizontal(text = '', key = 'ТРАВА', isDecrypt = false) {
-    const container = document.getElementById('bellaso-table');
-    if (!container) return;
-
-    const cleanText = text.replace(/\s/g, '');
-
-    if (!cleanText || cleanText.length === 0) {
-        container.innerHTML = `
-            <div class="text-center py-8 text-gray-500 dark:text-gray-400">
-                <i class="fas fa-info-circle text-2xl mb-2 block"></i>
-                <p>Nhập văn bản vào ô bên trái và khoá ở ô trên để xem bảng mã hoá</p>
-                <p class="text-xs mt-1">Mỗi ký tự trong văn bản sẽ được mã hoá với shift từ khoá</p>
-            </div>
-        `;
-        return;
-    }
-
-    const table = generateBellasoTable(text, key, isDecrypt);
-
-    let html = `
-        <div class="overflow-x-auto pb-3">
-            <table class="table-encrypt">
-                <thead>
-                    <tr>
-                        <th class="bg-pink-100 dark:bg-pink-900/30 min-w-[80px] sticky left-0 z-20">Vị trí</th>
-    `;
-
-    table.forEach(row => {
-        html += `
-            <th class="bg-pink-100 dark:bg-pink-900/30 min-w-[70px]">
-                ${row.position}
-            </th>
-        `;
+        panels: [{
+            id: 'tabula', icon: 'fa-table-cells-large',
+            title: () => t('bellaso.tabula'),
+            render(ctx) {
+                if (!ctx.clean) return CipherKit.emptyState();
+                const key = ctx.p.key;
+                const rows = ctx.clean.slice(0, MAX_ROWS).split('').map((ch, i) => {
+                    const kc = key[i % key.length];
+                    return { label: `${i + 1} · ${kc}`, cells: shiftedRow(A.indexOf(kc), ctx.isEnc), hi: A.indexOf(ch) };
+                });
+                return tabula(rows, { corner: t('row.key') }) + `<p class="note mt-2"><i class="fas fa-circle-info mr-1"></i>${esc(t('ref.tabulaNote'))}</p>`;
+            },
+        }],
     });
-
-    html += `</tr></thead><tbody>`;
-
-    if (isDecrypt) {
-        // Hàng "Mã hoá" — label sticky
-        html += `<tr><td class="font-bold bg-gray-100 dark:bg-gray-700 text-sm sticky left-0 z-10 min-w-[80px]">Mã hoá</td>`;
-        table.forEach(row => {
-            html += `
-                <td class="font-bold text-purple-600 dark:text-purple-400 text-center text-base">
-                    ${row.inputChar}
-                    <span class="text-xs text-gray-500 dark:text-gray-400 block">${row.inputValue}</span>
-                </td>
-            `;
-        });
-        html += `</tr>`;
-
-        // Hàng "Shift" — label sticky
-        html += `<tr><td class="font-bold bg-gray-100 dark:bg-gray-700 text-sm sticky left-0 z-10 min-w-[80px]">Shift</td>`;
-        table.forEach(row => {
-            html += `
-                <td class="font-bold text-pink-600 dark:text-pink-400 text-center text-base">
-                    ${row.keyChar}
-                    <span class="text-xs block" style="color: rgb(241, 126, 184);">-${row.shift}</span>
-                </td>
-            `;
-        });
-        html += `</tr>`;
-
-        // Hàng "Gốc" — label sticky
-        html += `<tr><td class="font-bold bg-gray-100 dark:bg-gray-700 text-sm sticky left-0 z-10 min-w-[80px]">Gốc</td>`;
-        table.forEach(row => {
-            html += `
-                <td class="font-bold text-gray-900 dark:text-white text-center text-base">
-                    ${row.outputChar}
-                    <span class="text-xs text-gray-500 dark:text-gray-400 block">${row.outputValue}</span>
-                </td>
-            `;
-        });
-        html += `</tr>`;
-    } else {
-        // Hàng "Văn bản" — label sticky
-        html += `<tr><td class="font-bold bg-gray-100 dark:bg-gray-700 text-sm sticky left-0 z-10 min-w-[80px]">Gốc</td>`;
-        table.forEach(row => {
-            html += `
-                <td class="font-bold text-gray-900 dark:text-white text-center text-base">
-                    ${row.inputChar}
-                    <span class="text-xs text-gray-500 dark:text-gray-400 block">${row.inputValue}</span>
-                </td>
-            `;
-        });
-        html += `</tr>`;
-
-        // Hàng "Shift" — label sticky
-        html += `<tr><td class="font-bold bg-gray-100 dark:bg-gray-700 text-sm sticky left-0 z-10 min-w-[80px]">Shift</td>`;
-        table.forEach(row => {
-            html += `
-                <td class="font-bold text-pink-600 dark:text-pink-400 text-center text-base">
-                    ${row.keyChar}
-                    <span class="text-xs block" style="color: rgb(241, 126, 184);">+${row.shift}</span>
-                </td>
-            `;
-        });
-        html += `</tr>`;
-
-        // Hàng "Mã hoá" — label sticky
-        html += `<tr><td class="font-bold bg-gray-100 dark:bg-gray-700 text-sm sticky left-0 z-10 min-w-[80px]">Mã hoá</td>`;
-        table.forEach(row => {
-            html += `
-                <td class="font-bold text-purple-600 dark:text-purple-400 text-center text-base">
-                    ${row.outputChar}
-                    <span class="text-xs text-gray-500 dark:text-gray-400 block">${row.outputValue}</span>
-                </td>
-            `;
-        });
-        html += `</tr>`;
-    }
-
-    html += `
-                </tbody>
-            </table>
-        </div>
-    `;
-
-    container.innerHTML = html;
-}
-
-// Render bảng Bellaso (dọc)
-function renderBellasoTableVertical(text = '', key = 'ТРАВА', isDecrypt = false) {
-    const container = document.getElementById('bellaso-table');
-    if (!container) return;
-
-    const cleanText = text.replace(/\s/g, '');
-
-    if (!cleanText || cleanText.length === 0) {
-        container.innerHTML = `
-            <div class="text-center py-8 text-gray-500 dark:text-gray-400">
-                <i class="fas fa-info-circle text-2xl mb-2 block"></i>
-                <p>Nhập văn bản vào ô bên trái và khoá ở ô trên để xem bảng mã hoá</p>
-                <p class="text-xs mt-1">Mỗi ký tự trong văn bản sẽ được mã hoá với shift từ khoá</p>
-            </div>
-        `;
-        return;
-    }
-
-    const table = generateBellasoTable(text, key, isDecrypt);
-
-    let html = `
-        <div class="overflow-y-auto max-h-[500px] rounded-lg">
-            <table class="table-encrypt">
-                <thead class="sticky top-0">
-                    <tr>
-                        <th class="bg-pink-100 dark:bg-pink-900/30">Vị trí</th>
-    `;
-
-    if (isDecrypt) {
-        html += `
-                        <th class="bg-pink-100 dark:bg-pink-900/30">Mã hoá</th>
-                        <th class="bg-pink-100 dark:bg-pink-900/30">Shift</th>
-                        <th class="bg-pink-100 dark:bg-pink-900/30">Gốc</th>
-                    </tr>
-                </thead>
-                <tbody>
-        `;
-    } else {
-        html += `
-                        <th class="bg-pink-100 dark:bg-pink-900/30">Gốc</th>
-                        <th class="bg-pink-100 dark:bg-pink-900/30">Shift</th>
-                        <th class="bg-pink-100 dark:bg-pink-900/30">Mã hoá</th>
-                    </tr>
-                </thead>
-                <tbody>
-        `;
-    }
-
-    table.forEach(row => {
-        const shiftDisplay = isDecrypt ? `-${row.shift}` : `+${row.shift}`;
-
-        if (isDecrypt) {
-            html += `
-                <tr>
-                    <td class="font-bold text-gray-900 dark:text-white text-center">${row.position}</td>
-                    <td class="font-bold text-purple-600 dark:text-purple-400 text-center">
-                        ${row.inputChar}
-                        <span class="text-xs text-gray-500 dark:text-gray-400 block">${row.inputValue}</span>
-                    </td>
-                    <td class="font-bold text-pink-600 dark:text-pink-400 text-center">
-                        ${row.keyChar}
-                        <span class="text-xs block" style="color: rgb(241, 126, 184);">${shiftDisplay}</span>
-                    </td>
-                    <td class="font-bold text-gray-900 dark:text-white text-center">
-                        ${row.outputChar}
-                        <span class="text-xs text-gray-500 dark:text-gray-400 block">${row.outputValue}</span>
-                    </td>
-                </tr>
-            `;
-        } else {
-            html += `
-                <tr>
-                    <td class="font-bold text-gray-900 dark:text-white text-center">${row.position}</td>
-                    <td class="font-bold text-gray-900 dark:text-white text-center">
-                        ${row.inputChar}
-                        <span class="text-xs text-gray-500 dark:text-gray-400 block">${row.inputValue}</span>
-                    </td>
-                    <td class="font-bold text-pink-600 dark:text-pink-400 text-center">
-                        ${row.keyChar}
-                        <span class="text-xs block" style="color: rgb(241, 126, 184);">${shiftDisplay}</span>
-                    </td>
-                    <td class="font-bold text-purple-600 dark:text-purple-400 text-center">
-                        ${row.outputChar}
-                        <span class="text-xs text-gray-500 dark:text-gray-400 block">${row.outputValue}</span>
-                    </td>
-                </tr>
-            `;
-        }
-    });
-
-    html += `
-                </tbody>
-            </table>
-        </div>
-    `;
-
-    container.innerHTML = html;
-}
-
-function renderBellasoTable(text = '', key = 'ТРАВА', isDecrypt = false, isVertical = false) {
-    if (isVertical) {
-        renderBellasoTableVertical(text, key, isDecrypt);
-    } else {
-        renderBellasoTableHorizontal(text, key, isDecrypt);
-    }
-}
-
-// Hàm hiển thị thông tin key
-function updateBellasoKeyInfo(key) {
-    const container = document.getElementById('key-info');
-    if (!container) return;
-
-    let normalizedKey = key.toUpperCase();
-    normalizedKey = normalizedKey.replace(/[^А-Я]/g, '');
-    if (normalizedKey.length === 0) normalizedKey = 'ТРАВА';
-
-    const keyDisplay = normalizedKey.length > 25
-        ? normalizedKey.slice(0, 25) + '…'
-        : normalizedKey;
-
-    container.innerHTML = `
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm min-w-0">
-        <span class="font-medium text-gray-700 dark:text-gray-300 shrink-0">
-            <i class="fas fa-key text-pink-500 mr-1"></i>Khoá:
-        </span>
-        <span class="font-mono font-bold text-pink-600 dark:text-pink-400 break-all min-w-0">
-            ${keyDisplay}
-        </span>
-        <span class="text-gray-500 dark:text-gray-400 shrink-0">(${normalizedKey.length} ký tự)</span>
-        <span class="text-xs text-gray-600 dark:text-gray-300 bg-pink-100 dark:bg-pink-900/30 px-2 py-1 rounded max-w-full break-words">
-            Shift = Vị trí ký tự trong bảng chữ cái
-        </span>
-    </div>
-`;
-}
-
-// Kiểm tra ký tự hợp lệ cho khoá Bellaso (chỉ А-Я)
-function isValidBellasoKeyChar(char) {
-    return GrassCCT.RUSSIAN_ALPHABET.includes(char.toUpperCase());
-}
-
-document.addEventListener('DOMContentLoaded', function () {
-    const input = document.getElementById('bellaso-input');
-    const output = document.getElementById('bellaso-output');
-    const inputLabel = document.getElementById('input-label');
-    const outputLabel = document.getElementById('output-label');
-    const keyInput = document.getElementById('key-input');
-    const modeEncrypt = document.getElementById('mode-encrypt');
-    const modeDecrypt = document.getElementById('mode-decrypt');
-    const viewToggle = document.getElementById('view-toggle');
-    const viewModeLabel = document.getElementById('view-mode-label');
-    const pasteBtn = document.getElementById('paste-btn');
-    const copyInputBtn = document.getElementById('copy-input-btn');
-    const copyOutputBtn = document.getElementById('copy-output-btn');
-    const clearBtn = document.getElementById('clear-btn');
-
-    let currentMode = 'encrypt';
-    let currentKey = '';
-    let isVertical = false;
-
-    function updateUI() {
-        const isEncrypt = currentMode === 'encrypt';
-
-        if (inputLabel) {
-            inputLabel.textContent = isEncrypt ? 'Văn bản gốc' : 'Văn bản mã hoá';
-        }
-        if (outputLabel) {
-            outputLabel.textContent = isEncrypt ? 'Văn bản mã hoá' : 'Văn bản gốc';
-        }
-        if (input) {
-            input.placeholder = isEncrypt
-                ? 'Nhập văn bản tiếng Nga (ví dụ: ПРИВЕТ)'
-                : 'Nhập văn bản đã mã hoá';
-        }
-
-        if (modeEncrypt && modeDecrypt) {
-            if (isEncrypt) {
-                modeEncrypt.className = 'px-4 py-2 bg-red-500 border-2 border-red-500 text-white rounded-lg text-sm font-medium transition-colors shadow-md';
-                modeDecrypt.className = 'px-4 py-2 bg-transparent border-2 border-blue-400 text-blue-500 dark:text-blue-400 rounded-lg text-sm font-medium transition-colors hover:bg-blue-50 dark:hover:bg-blue-900/20';
-            } else {
-                modeDecrypt.className = 'px-4 py-2 bg-blue-500 border-2 border-blue-500 text-white rounded-lg text-sm font-medium transition-colors shadow-md';
-                modeEncrypt.className = 'px-4 py-2 bg-transparent border-2 border-red-400 text-red-500 dark:text-red-400 rounded-lg text-sm font-medium transition-colors hover:bg-red-50 dark:hover:bg-red-900/20';
-            }
-        }
-
-        if (viewToggle) {
-            viewToggle.innerHTML = isVertical
-                ? '<i class="fas fa-sync-alt"></i><span class="view-toggle-text">Xem ngang</span>'
-                : '<i class="fas fa-sync-alt"></i><span class="view-toggle-text">Xem dọc</span>';
-        }
-        if (viewModeLabel) {
-            viewModeLabel.textContent = isVertical ? '(Dọc)' : '(Ngang)';
-        }
-    }
-
-    function handleInput(event) {
-        GrassCCT.handleTextInputWithCursor(event.target, true);
-        updateOutput();
-    }
-
-    function updateOutput() {
-        if (!input || !output) return;
-        const text = input.value;
-
-        let currentKeyValue = currentKey;
-        if (!currentKeyValue || currentKeyValue.trim() === '') {
-            currentKeyValue = 'ТРАВА';
-        }
-
-        const isDecrypt = currentMode === 'decrypt';
-        const displayText = text || '';
-        renderBellasoTable(displayText, currentKeyValue, isDecrypt, isVertical);
-        updateBellasoKeyInfo(currentKeyValue);
-
-        if (!text) {
-            output.value = '';
-            return;
-        }
-
-        let result;
-        if (currentMode === 'encrypt') {
-            result = bellasoEncrypt(text, currentKeyValue);
-            result = GrassCCT.formatResult(result);
-        } else {
-            const cleanText = text.replace(/\s/g, '');
-            result = bellasoDecrypt(cleanText, currentKeyValue);
-        }
-        output.value = result;
-    }
-
-    function handleKeyInput(event) {
-        const textarea = event.target;
-        const originalText = textarea.value;
-        const cursorPos = textarea.selectionStart;
-
-        // Xử lý: giữ chữ cái hợp lệ, uppercase
-        let processed = '';
-        let hasInvalidChar = false;
-        let invalidChars = [];
-
-        for (let char of originalText) {
-            if (char === ' ' || char === '\n' || char === '\t') continue;
-            if (isValidBellasoKeyChar(char)) {
-                processed += char;
-            } else {
-                hasInvalidChar = true;
-                invalidChars.push(char);
-            }
-        }
-
-        if (hasInvalidChar) {
-            const uniqueInvalid = [...new Set(invalidChars)];
-            GrassCCT.showMessage(`Ký tự không hợp lệ trong khoá: ${uniqueInvalid.join(', ')}. Chỉ chấp nhận chữ cái А-Я`, 'error');
-        }
-
-        const finalKey = processed.toUpperCase().replace(/[^А-Я]/g, '');
-
-        // Nếu giá trị không đổi → không đụng gì (giữ cursor native)
-        if (finalKey === originalText) {
-            currentKey = finalKey;
-            updateOutput();
-            return;
-        }
-
-        // Tính cursor mới
-        const beforeCursor = originalText.slice(0, cursorPos);
-        const processedBefore = beforeCursor
-            .toUpperCase()
-            .replace(/[^А-Я]/g, '');
-        const newCursorPos = Math.min(processedBefore.length, finalKey.length);
-
-        textarea.value = finalKey;
-        textarea.setSelectionRange(newCursorPos, newCursorPos);
-
-        currentKey = finalKey;
-        const currentText = input ? input.value : '';
-        const isDecrypt = currentMode === 'decrypt';
-        renderBellasoTable(currentText, finalKey || 'ТРАВА', isDecrypt, isVertical);
-        updateBellasoKeyInfo(finalKey || 'ТРАВА');
-        updateOutput();
-    }
-
-    if (input) {
-        input.addEventListener('input', handleInput);
-        input.addEventListener('paste', function (e) {
-            setTimeout(() => {
-                GrassCCT.handleTextInputWithCursor(this, true);
-                updateOutput();
-            }, 10);
-        });
-    }
-
-    if (keyInput) {
-        keyInput.placeholder = 'ТРАВА';
-        keyInput.value = '';
-
-        keyInput.addEventListener('focus', function () {
-            if (this.value === '') {
-                this.placeholder = '';
-            }
-        });
-
-        keyInput.addEventListener('blur', function () {
-            if (this.value === '') {
-                this.placeholder = 'ТРАВА';
-                currentKey = '';
-                const currentText = input ? input.value : '';
-                const isDecrypt = currentMode === 'decrypt';
-                renderBellasoTable(currentText, 'ТРАВА', isDecrypt, isVertical);
-                updateBellasoKeyInfo('ТРАВА');
-                updateOutput();
-            }
-        });
-
-        keyInput.addEventListener('input', handleKeyInput);
-
-        keyInput.addEventListener('paste', function (e) {
-            setTimeout(() => {
-                const text = this.value;
-                let processed = '';
-                let hasInvalidChar = false;
-                let invalidChars = [];
-
-                for (let char of text) {
-                    if (char === ' ' || char === '\n' || char === '\t') continue;
-                    if (isValidBellasoKeyChar(char)) {
-                        processed += char;
-                    } else {
-                        hasInvalidChar = true;
-                        invalidChars.push(char);
-                    }
-                }
-
-                if (hasInvalidChar) {
-                    const uniqueInvalid = [...new Set(invalidChars)];
-                    GrassCCT.showMessage(`Ký tự không hợp lệ trong khoá: ${uniqueInvalid.join(', ')}. Chỉ chấp nhận chữ cái А-Я`, 'error');
-                }
-
-                let finalKey = processed.toUpperCase();
-                finalKey = finalKey.replace(/[^А-Я]/g, '');
-                this.value = finalKey;
-                currentKey = finalKey;
-                const currentText = input ? input.value : '';
-                const isDecrypt = currentMode === 'decrypt';
-                renderBellasoTable(currentText, finalKey || 'ТРАВА', isDecrypt, isVertical);
-                updateBellasoKeyInfo(finalKey || 'ТРАВА');
-                updateOutput();
-            }, 10);
-        });
-    }
-
-    if (modeEncrypt) {
-        modeEncrypt.addEventListener('click', function () {
-            if (currentMode !== 'encrypt') {
-                currentMode = 'encrypt';
-                updateUI();
-                updateOutput();
-            }
-        });
-    }
-
-    if (modeDecrypt) {
-        modeDecrypt.addEventListener('click', function () {
-            if (currentMode !== 'decrypt') {
-                currentMode = 'decrypt';
-                updateUI();
-                updateOutput();
-            }
-        });
-    }
-
-    if (viewToggle) {
-        viewToggle.addEventListener('click', function () {
-            isVertical = !isVertical;
-            updateUI();
-            const currentText = input ? input.value : '';
-            const keyForTable = currentKey || 'ТРАВА';
-            const isDecrypt = currentMode === 'decrypt';
-            renderBellasoTable(currentText, keyForTable, isDecrypt, isVertical);
-            updateOutput();
-        });
-    }
-
-    if (pasteBtn) {
-        pasteBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            GrassCCT.pasteText(input);
-        });
-    }
-
-    if (copyInputBtn) {
-        copyInputBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            GrassCCT.copyText(input.value);
-        });
-    }
-
-    if (copyOutputBtn) {
-        copyOutputBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            GrassCCT.copyText(output.value);
-        });
-    }
-
-    if (clearBtn) {
-        clearBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            if (input) {
-                input.value = '';
-            }
-            if (output) {
-                output.value = '';
-            }
-            GrassCCT.showMessage('Đã xoá nội dung!', 'info');
-            const keyForTable = currentKey || 'ТРАВА';
-            const isDecrypt = currentMode === 'decrypt';
-            renderBellasoTable('', keyForTable, isDecrypt, isVertical);
-            updateOutput();
-        });
-    }
-
-    updateUI();
-    const initialKey = 'ТРАВА';
-    renderBellasoTable('', initialKey, false, isVertical);
-    updateBellasoKeyInfo(initialKey);
-    updateOutput();
-});
+})();

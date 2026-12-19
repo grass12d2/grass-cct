@@ -1,22 +1,31 @@
 <!DOCTYPE html>
-<html lang="vi" class="light">
+<html lang="vi" class="i18n-pending" data-accent="violet">
 
 <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Cardan grille (square) – Grass CCT</title>
     <script>
+        // Áp dụng theme + ngôn ngữ trước khi vẽ để tránh nháy
         (function () {
+            var d = document.documentElement;
             try {
                 var s = localStorage.getItem('theme');
-                var d = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                if (s === 'dark' || (!s && d)) document.documentElement.classList.add('dark');
+                if (s === 'dark' || (!s && window.matchMedia('(prefers-color-scheme: dark)').matches)) d.classList.add('dark');
+                var l = localStorage.getItem('lang');
+                if (l) d.lang = l;
+                if (localStorage.getItem('sidebar') === 'collapsed') d.classList.add('sidebar-collapsed');
             } catch (e) { }
+            setTimeout(function () { d.classList.remove('i18n-pending'); }, 1500);
         })();
     </script>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cardan Grille - Grass CCT</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
-    <link rel="stylesheet" href="../css/output.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" />
+    <link rel="stylesheet" href="../css/output.css?v=3a53f948" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
     <style>
         /* ===== Progress steps ===== */
         .anim-step {
@@ -107,7 +116,7 @@
         .anim-step-angle {
             font-size: 15px;
             font-weight: 700;
-            font-family: ui-monospace, monospace;
+            font-family: "JetBrains Mono", ui-monospace, monospace;
             color: #6b7280;
             line-height: 1.4;
             margin: 0;
@@ -122,7 +131,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-family: ui-monospace, monospace;
+            font-family: "JetBrains Mono", ui-monospace, monospace;
             font-weight: 700;
             border: 1px solid rgba(0, 0, 0, 0.06);
             background: #fafafa;
@@ -178,7 +187,7 @@
             margin: 2px;
             background: rgba(167, 139, 250, 0.15);
             border-radius: 5px;
-            font-family: ui-monospace, monospace;
+            font-family: "JetBrains Mono", ui-monospace, monospace;
             font-weight: 700;
             color: #7c3aed;
             font-size: 14px;
@@ -260,229 +269,112 @@
     </style>
 </head>
 
-<body class="bg-amber-50 dark:bg-gray-900 flex flex-col">
-    <div id="navbar-placeholder"></div>
-    <div id="sidebar-placeholder"></div>
-    <div id="warning-placeholder"></div>
+<body>
+    <main class="page">
+        <header data-page-header="cardano"></header>
+        <details class="rules">
+            <summary><i class="fas fa-circle-info"></i><span data-i18n="rules.title"></span><i class="fas fa-chevron-down rules-chevron"></i></summary>
+            <div class="rules-body" data-rules="cardano"></div>
+        </details>
 
-    <main class="max-w-screen-xl mx-auto p-6 flex-1 w-full">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6 text-center">Mã hoá Cardan Grille (hình vuông)</h1>
-
-        <div class="bg-violet-100 dark:bg-gray-800 border border-violet-200 dark:border-gray-700 p-4 rounded-lg mb-6">
-            <p class="text-sm text-gray-700 dark:text-gray-300">
-                <i class="fas fa-info-circle text-violet-500 mr-1"></i>
-                <strong>Quy tắc:</strong>
-                Dùng tấm lưới 2m×2m khoét m² lỗ sao cho khi xoay 0°/90°/180°/270° các lỗ phủ kín toàn bộ lưới.
-                <br>
-                Bản rõ ghi lần lượt vào các lỗ theo 4 lượt xoay, đọc lưới theo hàng để ra bản mã.
-                <br>
-                Ô trống (nếu bản rõ chưa đầy) được lấp bằng ký tự <strong>–</strong> (gạch ngang).
-                <br>
-                <span class="text-violet-500 dark:text-violet-400">
-                    <i class="fas fa-lightbulb mr-1"></i>
-                    Số khoá tiềm năng = 4^(m²). Với lưới 8×8: hơn 4 tỷ khoá.
-                </span>
-            </p>
-        </div>
-
-        <div class="space-y-6">
-            <!-- Controls -->
-            <div
-                class="flex flex-wrap items-center gap-4 p-4 bg-amber-100 dark:bg-gray-800 rounded-lg shadow border border-amber-200 dark:border-gray-700">
-                <div class="flex items-center gap-2">
-                    <button id="mode-encrypt"
-                        class="px-4 py-2 bg-red-500 border-2 border-red-500 text-white rounded-lg text-sm font-medium transition-colors shadow-md">
-                        <i class="fas fa-lock mr-1"></i> Mã hoá
-                    </button>
-                    <button id="mode-decrypt"
-                        class="px-4 py-2 bg-transparent border-2 border-blue-400 text-blue-500 dark:text-blue-400 rounded-lg text-sm font-medium transition-colors hover:bg-blue-50 dark:hover:bg-blue-900/20">
-                        <i class="fas fa-lock-open mr-1"></i> Giải mã
-                    </button>
+        <section class="panel panel-body space-y-4 sm:space-y-5">
+            <div class="toolbar">
+                <div class="seg self-start" role="group" data-i18n-attr="aria-label:mode.label">
+                    <button type="button" id="mode-encrypt" aria-pressed="true"><i class="fas fa-lock text-xs"></i><span data-i18n="mode.encrypt"></span></button>
+                    <button type="button" id="mode-decrypt" aria-pressed="false"><i class="fas fa-lock-open text-xs"></i><span data-i18n="mode.decrypt"></span></button>
                 </div>
-
-                <div class="flex items-center gap-2">
-                    <label class="text-sm font-medium dark:text-white whitespace-nowrap">Lưới:</label>
-                    <select id="grid-size"
-                        class="px-3 py-2 bg-amber-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-sm dark:text-white focus:ring-2 focus:ring-violet-500 focus:border-transparent">
-                        <option value="4">4 × 4</option>
-                        <option value="6" selected>6 × 6</option>
-                        <option value="8">8 × 8</option>
-                        <option value="10">10 × 10</option>
-                    </select>
-                </div>
-
-                <button id="new-template"
-                    class="px-4 py-2 bg-violet-500 hover:bg-violet-600 text-white rounded-lg text-sm font-medium transition-colors shadow-md">
-                    <i class="fas fa-dice mr-1"></i> Tạo template mới
-                </button>
-
-                <button id="custom-template"
-                    class="px-4 py-2 bg-violet-500 hover:bg-violet-600 text-white rounded-lg text-sm font-medium transition-colors shadow-md">
-                    <i class="fas fa-pen-ruler mr-1"></i> Tự khoét lỗ
-                </button>
-            </div>
-
-            <!-- Input / Output -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <label id="input-label" class="text-sm font-medium dark:text-white">Văn bản gốc</label>
-                        <div class="flex items-center gap-2">
-                            <button id="paste-btn"
-                                class="px-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-xs font-medium transition-colors">
-                                <i class="fas fa-paste mr-1"></i> Dán
-                            </button>
-                            <button id="copy-input-btn"
-                                class="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-xs font-medium transition-colors">
-                                <i class="fas fa-copy mr-1"></i> Sao chép
-                            </button>
-                        </div>
-                    </div>
-                    <textarea id="cardano-input" class="input-area" spellcheck="false" autocorrect="off"
-                        autocapitalize="off"
-                        placeholder="Nhập văn bản tiếng Nga (ví dụ: ПРИВЕТ). Chấp nhận cả '-' và '–'."></textarea>
-                </div>
-                <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <label id="output-label" class="text-sm font-medium dark:text-white">Văn bản mã hoá</label>
-                        <div class="flex items-center gap-2">
-                            <button id="copy-output-btn"
-                                class="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-xs font-medium transition-colors">
-                                <i class="fas fa-copy mr-1"></i> Sao chép
-                            </button>
-                            <button id="clear-btn"
-                                class="px-3 py-1.5 bg-red-500 hover:bg-red-600 text-white rounded-lg text-xs font-medium transition-colors">
-                                <i class="fas fa-trash mr-1"></i> Xoá
-                            </button>
-                        </div>
-                    </div>
-                    <textarea id="cardano-output" class="input-area" spellcheck="false" autocorrect="off"
-                        autocapitalize="off" placeholder="Kết quả sẽ hiển thị ở đây" readonly></textarea>
+                <div class="params">
+                    <div class="field"><label class="field-label" for="grid-size" data-i18n="cd.grid"></label>
+                        <select id="grid-size" class="input !w-auto"><option value="4">4 × 4</option><option value="6" selected>6 × 6</option><option value="8">8 × 8</option><option value="10">10 × 10</option></select></div>
+                    <button id="new-template" type="button" class="btn btn-soft"><i class="fas fa-dice"></i><span data-i18n="tpl.new"></span></button>
+                    <button id="custom-template" type="button" class="btn btn-soft"><i class="fas fa-pen-ruler"></i><span data-i18n="tpl.custom"></span></button>
                 </div>
             </div>
+            <div class="io-grid">
+                <div>
+                    <div class="io-head">
+                        <label for="cardano-input" id="input-label" class="io-label" data-i18n="io.plain"></label>
+                        <div class="io-actions">
+                            <button type="button" id="paste-btn" class="btn btn-ghost btn-sm" data-i18n-attr="title:io.paste"><i class="fas fa-paste"></i><span class="btn-label" data-i18n="io.paste"></span></button>
+                            <button type="button" id="copy-input-btn" class="btn btn-ghost btn-sm" data-i18n-attr="title:io.copy"><i class="fas fa-copy"></i><span class="btn-label" data-i18n="io.copy"></span></button>
+                            <button type="button" id="clear-btn" class="btn btn-danger btn-sm" data-i18n-attr="title:io.clear"><i class="fas fa-trash-can"></i><span class="btn-label" data-i18n="io.clear"></span></button>
+                        </div>
+                    </div>
+                    <textarea id="cardano-input" class="input-area" spellcheck="false" autocorrect="off" autocapitalize="characters" autocomplete="off"></textarea>
+                </div>
+                <div>
+                    <div class="io-head">
+                        <label for="cardano-output" id="output-label" class="io-label" data-i18n="io.cipher"></label>
+                        <div class="io-actions">
+                            <button type="button" id="copy-output-btn" class="btn btn-primary btn-sm" data-i18n-attr="title:io.copy"><i class="fas fa-copy"></i><span class="btn-label" data-i18n="io.copy"></span></button>
+                        </div>
+                    </div>
+                    <textarea id="cardano-output" class="input-area" readonly spellcheck="false" data-i18n-attr="placeholder:io.phResult"></textarea>
+                </div>
+            </div>
+        </section>
 
-            <!-- ===== Template & lưới kết quả ===== -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 p-4">
-                <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-                    <i class="fas fa-border-all text-violet-500 mr-2"></i>Template &amp; lưới kết quả
-                </h2>
-                <div id="cardano-template"></div>
-
-                <!-- ===== Custom template editor ===== -->
-                <div id="custom-editor"
-                    class="hidden mt-6 bg-white dark:bg-gray-800 rounded-lg shadow border-2 border-violet-300 dark:border-violet-700 p-4">
-                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-                        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
-                            <i class="fas fa-pen-ruler text-violet-500 mr-2"></i>Tự khoét lỗ khoét
-                        </h2>
+        <section class="panel">
+            <div class="panel-head">
+                <h2 class="panel-title"><i class="fas fa-border-all"></i><span data-i18n-html="tpl.title"></span></h2>
+                
+            </div>
+            <div class="panel-body">
+                <div id="cardano-template" class="scroll-x"></div>
+                <div id="custom-editor" class="hidden mt-6 rounded-2xl border-2 border-dashed border-line-strong p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                        <h3 class="panel-title !text-base"><i class="fas fa-pen-ruler"></i><span data-i18n="tpl.editor"></span></h3>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button id="custom-random" type="button"
-                                class="px-3 py-2 bg-slate-500 hover:bg-slate-600 text-white rounded-lg text-sm font-medium transition-colors">
-                                <i class="fas fa-dice mr-1"></i> Điền ngẫu nhiên
-                            </button>
-                            <button id="custom-clear" type="button"
-                                class="px-3 py-2 bg-slate-500 hover:bg-slate-600 text-white rounded-lg text-sm font-medium transition-colors">
-                                <i class="fas fa-eraser mr-1"></i> Xoá hết
-                            </button>
-                            <button id="custom-apply" type="button"
-                                class="px-3 py-2 bg-violet-500 hover:bg-violet-600 text-white rounded-lg text-sm font-medium transition-colors">
-                                <i class="fas fa-check mr-1"></i> Áp dụng
-                            </button>
-                            <button id="custom-cancel" type="button"
-                                class="px-3 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm font-medium transition-colors">
-                                <i class="fas fa-times mr-1"></i> Huỷ
-                            </button>
+                            <button id="custom-random" type="button" class="btn btn-soft btn-sm"><i class="fas fa-dice"></i><span data-i18n="tpl.random"></span></button>
+                            <button id="custom-clear" type="button" class="btn btn-soft btn-sm"><i class="fas fa-eraser"></i><span data-i18n="tpl.clearAll"></span></button>
+                            <button id="custom-apply" type="button" class="btn btn-primary btn-sm"><i class="fas fa-check"></i><span data-i18n="tpl.apply"></span></button>
+                            <button id="custom-cancel" type="button" class="btn btn-danger btn-sm"><i class="fas fa-times"></i><span data-i18n="tpl.cancel"></span></button>
                         </div>
                     </div>
-                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
-                        <i class="fas fa-info-circle text-violet-500 mr-1"></i>
-                        Nhấp vào ô để chọn làm lỗ khoét. Mỗi quỹ đạo 4 ô (do xoay 90°)
-                        chỉ được chọn <strong>đúng 1 ô</strong>.
-                        Cần chọn tổng cộng <strong id="custom-required"
-                            class="text-violet-600 dark:text-violet-400">9</strong> ô.
-                        <span class="text-gray-400 dark:text-gray-500">— Đã chọn:
-                            <strong id="custom-count" class="text-violet-600 dark:text-violet-400">0</strong>
-                        </span>
+                    <p class="text-sm text-muted mb-3">
+                        <span data-i18n-html="cs.editorHelp"></span>
+                        <span class="whitespace-nowrap"><span data-i18n="tpl.required"></span>: <strong id="custom-required" class="text-brand-ink">9</strong></span>
+                        · <span class="whitespace-nowrap"><span data-i18n="tpl.selected"></span>: <strong id="custom-count" class="text-brand-ink">0</strong></span>
                     </p>
-                    <div id="custom-grid"></div>
+                    <div id="custom-grid" class="scroll-x"></div>
                 </div>
             </div>
+        </section>
 
-            <!-- ===== Hoạt ảnh xoay lưới ===== -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 p-4">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
-                        <i class="fas fa-play-circle text-violet-500 mr-2"></i>Hoạt ảnh xoay lưới
-                    </h2>
-                    <div class="flex items-center gap-2">
-                        <button id="anim-play" type="button"
-                            class="px-4 py-2 bg-violet-500 hover:bg-violet-600 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg text-sm font-medium transition-colors shadow-md">
-                            <i class="fas fa-play mr-1"></i> Chạy hoạt ảnh
-                        </button>
-                        <button id="anim-reset" type="button"
-                            class="px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg text-sm font-medium transition-colors shadow-md">
-                            <i class="fas fa-rotate-left mr-1"></i> Reset
-                        </button>
-                    </div>
+        <section class="panel">
+            <div class="panel-head">
+                <h2 class="panel-title"><i class="fas fa-circle-play"></i><span data-i18n-html="cs.anim"></span></h2>
+                <div class="flex items-center gap-2">
+                    <button id="anim-play" type="button" class="btn btn-primary"><i class="fas fa-play"></i><span data-i18n="anim.play"></span></button>
+                    <button id="anim-reset" type="button" class="btn btn-soft"><i class="fas fa-rotate-left"></i><span class="btn-label" data-i18n="anim.reset"></span></button>
                 </div>
-
-                <!-- Progress -->
+            </div>
+            <div class="panel-body">
                 <div id="anim-progress" class="flex items-center justify-between gap-2 mb-5">
-                    <div class="anim-step" data-step="0">
-                        <span class="anim-step-dot"></span>
-                        <span class="anim-step-label">Lượt 1</span>
-                        <span class="anim-step-angle">0°</span>
-                    </div>
-                    <div class="anim-step" data-step="1">
-                        <span class="anim-step-dot"></span>
-                        <span class="anim-step-label">Lượt 2</span>
-                        <span class="anim-step-angle">90°</span>
-                    </div>
-                    <div class="anim-step" data-step="2">
-                        <span class="anim-step-dot"></span>
-                        <span class="anim-step-label">Lượt 3</span>
-                        <span class="anim-step-angle">180°</span>
-                    </div>
-                    <div class="anim-step" data-step="3">
-                        <span class="anim-step-dot"></span>
-                        <span class="anim-step-label">Lượt 4</span>
-                        <span class="anim-step-angle">270°</span>
-                    </div>
+                    <div class="anim-step" data-step="0"><span class="anim-step-dot"></span><span class="anim-step-label" data-i18n="anim.step1"></span><span class="anim-step-angle">0°</span></div>
+                    <div class="anim-step" data-step="1"><span class="anim-step-dot"></span><span class="anim-step-label" data-i18n="anim.step2"></span><span class="anim-step-angle">90°</span></div>
+                    <div class="anim-step" data-step="2"><span class="anim-step-dot"></span><span class="anim-step-label" data-i18n="anim.step3"></span><span class="anim-step-angle">180°</span></div>
+                    <div class="anim-step" data-step="3"><span class="anim-step-dot"></span><span class="anim-step-label" data-i18n="anim.step4"></span><span class="anim-step-angle">270°</span></div>
                 </div>
-
-                <!-- Stage -->
                 <div id="anim-stage" class="mb-4"></div>
-
-                <!-- Điều hướng xem lại từng lượt -->
                 <div id="anim-nav" style="display:none;" class="items-center justify-center gap-3 mt-4">
-                    <button id="anim-prev" type="button"
-                        class="px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 rounded-lg text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-sm">
-                        <i class="fas fa-arrow-left mr-1"></i> Lượt trước
-                    </button>
-                    <button id="anim-next" type="button"
-                        class="px-4 py-2 bg-violet-500 hover:bg-violet-600 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-md">
-                        Lượt tiếp <i class="fas fa-arrow-right ml-1"></i>
-                    </button>
+                    <button id="anim-prev" type="button" class="btn btn-soft"><i class="fas fa-arrow-left"></i><span data-i18n="anim.prev"></span></button>
+                    <button id="anim-next" type="button" class="btn btn-primary"><span data-i18n="anim.next"></span><i class="fas fa-arrow-right"></i></button>
                 </div>
-
-                <!-- Status -->
-                <div id="anim-status"
-                    class="text-center text-sm text-gray-500 dark:text-gray-400 min-h-[24px] mt-3 font-medium"></div>
-
-                <!-- Result -->
+                <div id="anim-status" class="text-center text-sm text-muted min-h-[24px] mt-3 font-medium"></div>
                 <div id="anim-result" class="hidden mt-3"></div>
             </div>
-        </div>
+        </section>
     </main>
 
-    <div id="footer-placeholder"></div>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
-    <script src="../js/main.js"></script>
-    <script src="../js/navbar.js"></script>
-    <script src="../js/sidebar.js"></script>
-    <script src="../js/cardano.js"></script>
-    <!-- <script src="../js/warning.js"></script> -->
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script src="../js/i18n.js?v=3a53f948"></script>
+    <script src="../js/main.js?v=3a53f948"></script>
+    <script src="../js/math.js?v=3a53f948"></script>
+    <script src="../js/ciphers.js?v=3a53f948"></script>
+    <script src="../js/layout.js?v=3a53f948"></script>
+    <script src="../js/cardano-i18n.js?v=3a53f948"></script>
+    <script src="../js/cardano.js?v=3a53f948"></script>
 </body>
 
 </html>

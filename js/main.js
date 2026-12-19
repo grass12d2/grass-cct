@@ -1,5 +1,10 @@
 // ==================== XỬ LÝ VĂN BẢN ====================
 
+// Dịch chuỗi (I18N được nạp trước main.js; fallback trả về key)
+function tr(key, vars) {
+    return window.I18N ? I18N.t(key, vars) : key;
+}
+
 // ==================== VIEWPORT HEIGHT TRACKER ====================
 // Mobile (Safari iOS, Chrome Android) có address bar co giãn → 100vh sai.
 // Set --vh = 1% chiều cao thực của viewport, cập nhật mỗi khi resize/orient.
@@ -14,36 +19,12 @@
     setTimeout(setVH, 200);
 })();
 
-// ==================== SCROLL CONTAINER WRAPPER ====================
-// Bọc <main> + #footer-placeholder trong #scroll-container để viewport
-// không có scrollbar → navbar span full width (giống YouTube).
-// Chạy TRƯỚC mọi script khác vì file này load đầu tiên.
-(function wrapScrollContainer() {
-    // Đã wrap rồi thì bỏ qua
-    if (document.getElementById('scroll-container')) return;
-
-    const main = document.querySelector('body > main');
-    const footer = document.getElementById('footer-placeholder');
-    if (!main || !footer) return;
-
-    // Tạo wrapper
-    const wrapper = document.createElement('div');
-    wrapper.id = 'scroll-container';
-
-    // Chèn wrapper vào đúng vị trí main
-    main.parentNode.insertBefore(wrapper, main);
-
-    // Di chuyển main + footer vào wrapper
-    wrapper.appendChild(main);
-    wrapper.appendChild(footer);
-})();
-
 // Chuẩn hoá Ё → Е
 function normalizeRussianText(text) {
     return text.replace(/[Ёё]/g, match => match === 'Ё' ? 'Е' : 'е');
 }
 
-// Bảng chữ cái tiếng Nga (33 chữ, không có Ё)
+// Bảng chữ cái tiếng Nga (32 chữ, không có Ё)
 const RUSSIAN_ALPHABET = 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ';
 const RUSSIAN_ALPHABET_LOWER = 'абвгдежзийклмнопрстуфхцчшщъыьэюя';
 
@@ -96,6 +77,16 @@ function getReversedAlphabet() {
 // Kiểm tra ký tự hợp lệ
 function isValidChar(char) {
     return VALID_CHARS.includes(char);
+}
+
+// Escape HTML cho chuỗi do người dùng nhập
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }
 
 // ==================== POPUP THÔNG BÁO ====================
@@ -166,10 +157,10 @@ function showMessage(message, type = 'success') {
     }
     popup.innerHTML = `
         <i class="fas ${c.icon}" style="font-size:14px;flex-shrink:0;opacity:0.95;"></i>
-        <span style="flex:1;min-width:0;word-break:break-word;">${message}</span>
+        <span style="flex:1;min-width:0;word-break:break-word;">${escapeHtml(message)}</span>
         <button type="button" class="message-popup-close"
             style="flex-shrink:0;background:transparent;border:0;color:rgba(255,255,255,0.75);cursor:pointer;padding:2px 4px;border-radius:6px;line-height:1;font-size:12px;"
-            aria-label="Đóng">
+            aria-label="${tr('msg.close')}">
             <i class="fas fa-times"></i>
         </button>
     `;
@@ -212,7 +203,7 @@ function handleTextInput(text, showAlert = true) {
         for (let char of upperText) {
             if (char === ' ' || char === '\n' || char === '\t') continue;
             if (!RUSSIAN_ALPHABET.includes(char)) {
-                showMessage(`Ký tự "${char}" không hợp lệ! Chỉ chấp nhận chữ cái А-Я và dấu cách`, 'error');
+                showMessage(tr('msg.invalidChar', { c: char }), 'error');
                 // Lọc bỏ ký tự không hợp lệ
                 return upperText.split('').filter(c =>
                     c === ' ' || c === '\n' || c === '\t' || RUSSIAN_ALPHABET.includes(c)
@@ -229,14 +220,14 @@ function handleTextInput(text, showAlert = true) {
 // Hàm copy text
 function copyText(text, showSuccess = true) {
     if (!text || text.trim() === '') {
-        showMessage('Không có nội dung để sao chép!', 'warning');
+        showMessage(tr('msg.nothingToCopy'), 'warning');
         return;
     }
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
             if (showSuccess) {
-                showMessage('Sao chép thành công!', 'success');
+                showMessage(tr('msg.copied'), 'success');
             }
         }).catch(() => {
             fallbackCopy(text);
@@ -258,16 +249,16 @@ function fallbackCopy(text) {
         textarea.select();
         document.execCommand('copy');
         document.body.removeChild(textarea);
-        showMessage('Sao chép thành công!', 'success');
+        showMessage(tr('msg.copied'), 'success');
     } catch (err) {
-        showMessage('Không thể sao chép! Vui lòng thử lại.', 'error');
+        showMessage(tr('msg.copyFail'), 'error');
     }
 }
 
 // Hàm paste text
 function pasteText(textarea) {
     if (!textarea) {
-        showMessage('Không tìm thấy ô nhập văn bản!', 'error');
+        showMessage(tr('msg.noTextarea'), 'error');
         return;
     }
 
@@ -276,9 +267,9 @@ function pasteText(textarea) {
             if (text) {
                 textarea.value = text;
                 textarea.dispatchEvent(new Event('input'));
-                showMessage('Đã dán văn bản từ bảng nhớ tạm!', 'success');
+                showMessage(tr('msg.pasted'), 'success');
             } else {
-                showMessage('Bảng nhớ tạm trống!', 'warning');
+                showMessage(tr('msg.clipboardEmpty'), 'warning');
             }
         }).catch(() => {
             fallbackPaste(textarea);
@@ -290,7 +281,7 @@ function pasteText(textarea) {
 
 // Fallback paste
 function fallbackPaste(textarea) {
-    showMessage('Vui lòng dán thủ công bằng Ctrl+V (hoặc Cmd+V)', 'warning');
+    showMessage(tr('msg.pasteManual'), 'warning');
 
     const hiddenTextarea = document.createElement('textarea');
     hiddenTextarea.style.position = 'fixed';
@@ -309,9 +300,9 @@ function fallbackPaste(textarea) {
         if (text && textarea) {
             textarea.value = text;
             textarea.dispatchEvent(new Event('input'));
-            showMessage('Đã dán văn bản thành công!', 'success');
+            showMessage(tr('msg.pasted'), 'success');
         } else {
-            showMessage('Không có dữ liệu để dán!', 'warning');
+            showMessage(tr('msg.noPasteData'), 'warning');
         }
         if (document.body.contains(hiddenTextarea)) {
             document.body.removeChild(hiddenTextarea);
@@ -333,7 +324,7 @@ function clearText(textarea) {
     if (textarea) {
         textarea.value = '';
         textarea.dispatchEvent(new Event('input'));
-        showMessage('Đã xoá nội dung!', 'info');
+        showMessage(tr('msg.cleared'), 'info');
     }
 }
 
@@ -363,9 +354,22 @@ function handleTextInputWithCursor(textarea, showAlert = true) {
     return processed;
 }
 
+// ==================== URL ====================
+
+// Tham số trên URL (vd. ?text=… do trang "Thử tất cả" truyền sang); '' nếu không có
+function urlParam(name, maxLength = 2000) {
+    try {
+        return (new URLSearchParams(window.location.search).get(name) || '').slice(0, maxLength);
+    } catch (e) {
+        return '';
+    }
+}
+
 // ==================== EXPORT ====================
 
 window.GrassCCT = {
+    tr,
+    escapeHtml,
     normalizeRussianText,
     processInput,
     formatResult,
@@ -381,5 +385,6 @@ window.GrassCCT = {
     handleTextInputWithCursor,
     copyText,
     pasteText,
-    clearText
+    clearText,
+    urlParam
 };

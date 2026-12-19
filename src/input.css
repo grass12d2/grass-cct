@@ -3,167 +3,75 @@
 /* ==================== DARK MODE (class-based) ==================== */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ==================== THEME ==================== */
-@theme {
-  --color-primary-50: #eff6ff;
-  --color-primary-100: #dbeafe;
-  --color-primary-200: #bfdbfe;
-  --color-primary-300: #93c5fd;
-  --color-primary-400: #60a5fa;
-  --color-primary-500: #3b82f6;
-  --color-primary-600: #2563eb;
-  --color-primary-700: #1d4ed8;
-  --color-primary-800: #1e40af;
-  --color-primary-900: #1e3a8a;
+/* ==================== DESIGN TOKENS ====================
+ * Màu theo vai trò (canvas, surface, line, fg…) thay vì màu cứng → giao diện sáng/tối
+ * đổi ở một chỗ. Dùng như class Tailwind: bg-surface, border-line, text-muted, text-brand-ink…
+ */
+:root {
+  --c-canvas: #f3f5f9;
+  --c-surface: #ffffff;
+  --c-subtle: #f1f4f8;
+  --c-hover: #e9eef5;
+  --c-line: #e2e7ef;
+  --c-line-strong: #cbd3df;
+  --c-fg: #0f172a;
+  --c-fg-2: #334155;
+  --c-muted: #64748b;
+  --c-brand: #15803d;
+  --c-brand-hover: #166534;
+  --c-brand-on: #ffffff;
+  --c-brand-ink: #166534;
+  --c-brand-soft: #e3f6e9;
+  --c-brand-line: #a7dfb9;
+  --c-hi: #bbf7d0;
+  --c-hi-line: #22c55e;
+  --c-scroll: #c3ccd8;
 }
 
-/* ==================== CUSTOM SCROLLBAR (các vùng nhỏ) ==================== */
-.input-area {
-  scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
+.dark {
+  --c-canvas: #030712;
+  --c-surface: #111827;
+  --c-subtle: #1a2231;
+  --c-hover: #1f2937;
+  --c-line: #1f2937;
+  --c-line-strong: #374151;
+  --c-fg: #f9fafb;
+  --c-fg-2: #d1d5db;
+  --c-muted: #9ca3af;
+  --c-brand: #22c55e;
+  --c-brand-hover: #4ade80;
+  --c-brand-on: #052e16;
+  --c-brand-ink: #4ade80;
+  --c-brand-soft: rgb(34 197 94 / 0.12);
+  --c-brand-line: rgb(34 197 94 / 0.35);
+  --c-hi: #22c55e;
+  --c-hi-line: #4ade80;
+  --c-scroll: #4b5563;
 }
 
-.dark .input-area {
-  scrollbar-color: #4b5563 transparent;
-}
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-.input-area::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
+  /* Cỡ chữ nhỏ nhất dùng chung (chỉ số dưới ô, nhãn bảng) */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
 
-.input-area::-webkit-scrollbar-track {
-  background: #f1f5f9;
-  border-radius: 10px;
-  margin: 0 4px;
-}
-
-.dark .input-area::-webkit-scrollbar-track {
-  background: #1f2937;
-}
-
-.input-area::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 10px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-  transition: background 0.2s ease;
-}
-
-.dark .input-area::-webkit-scrollbar-thumb {
-  background: #4b5563;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-
-.input-area::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-  background-clip: padding-box;
-}
-
-.dark .input-area::-webkit-scrollbar-thumb:hover {
-  background: #6b7280;
-  background-clip: padding-box;
-}
-
-.input-area::-webkit-scrollbar-thumb:active {
-  background: #64748b;
-  background-clip: padding-box;
-}
-
-.dark .input-area::-webkit-scrollbar-thumb:active {
-  background: #9ca3af;
-  background-clip: padding-box;
-}
-
-.input-area::-webkit-scrollbar-corner {
-  background: transparent;
-}
-
-.overflow-x-auto,
-.overflow-y-auto,
-.overflow-auto {
-  scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
-}
-
-.dark .overflow-x-auto,
-.dark .overflow-y-auto,
-.dark .overflow-auto {
-  scrollbar-color: #4b5563 transparent;
-}
-
-.overflow-x-auto::-webkit-scrollbar,
-.overflow-y-auto::-webkit-scrollbar,
-.overflow-auto::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-.overflow-x-auto::-webkit-scrollbar-track,
-.overflow-y-auto::-webkit-scrollbar-track,
-.overflow-auto::-webkit-scrollbar-track {
-  background: #f1f5f9;
-  border-radius: 10px;
-  margin: 0 4px;
-}
-
-.dark .overflow-x-auto::-webkit-scrollbar-track,
-.dark .overflow-y-auto::-webkit-scrollbar-track,
-.dark .overflow-auto::-webkit-scrollbar-track {
-  background: #1f2937;
-}
-
-.overflow-x-auto::-webkit-scrollbar-thumb,
-.overflow-y-auto::-webkit-scrollbar-thumb,
-.overflow-auto::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 10px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-  transition: background 0.2s ease;
-}
-
-.dark .overflow-x-auto::-webkit-scrollbar-thumb,
-.dark .overflow-y-auto::-webkit-scrollbar-thumb,
-.dark .overflow-auto::-webkit-scrollbar-thumb {
-  background: #4b5563;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-
-.overflow-x-auto::-webkit-scrollbar-thumb:hover,
-.overflow-y-auto::-webkit-scrollbar-thumb:hover,
-.overflow-auto::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-  background-clip: padding-box;
-}
-
-.dark .overflow-x-auto::-webkit-scrollbar-thumb:hover,
-.dark .overflow-y-auto::-webkit-scrollbar-thumb:hover,
-.dark .overflow-auto::-webkit-scrollbar-thumb:hover {
-  background: #6b7280;
-  background-clip: padding-box;
-}
-
-.overflow-x-auto::-webkit-scrollbar-thumb:active,
-.overflow-y-auto::-webkit-scrollbar-thumb:active,
-.overflow-auto::-webkit-scrollbar-thumb:active {
-  background: #64748b;
-  background-clip: padding-box;
-}
-
-.dark .overflow-x-auto::-webkit-scrollbar-thumb:active,
-.dark .overflow-y-auto::-webkit-scrollbar-thumb:active,
-.dark .overflow-auto::-webkit-scrollbar-thumb:active {
-  background: #9ca3af;
-  background-clip: padding-box;
-}
-
-.overflow-x-auto::-webkit-scrollbar-corner,
-.overflow-y-auto::-webkit-scrollbar-corner,
-.overflow-auto::-webkit-scrollbar-corner {
-  background: transparent;
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-subtle: var(--c-subtle);
+  --color-hover: var(--c-hover);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-fg: var(--c-fg);
+  --color-fg-2: var(--c-fg-2);
+  --color-muted: var(--c-muted);
+  --color-brand: var(--c-brand);
+  --color-brand-hover: var(--c-brand-hover);
+  --color-brand-on: var(--c-brand-on);
+  --color-brand-ink: var(--c-brand-ink);
+  --color-brand-soft: var(--c-brand-soft);
+  --color-brand-line: var(--c-brand-line);
 }
 
 /* ==================== BASE LAYER ==================== */
@@ -171,109 +79,610 @@
 
   html,
   body {
-    @apply bg-amber-50/40 dark:bg-gray-900;
+    @apply bg-canvas;
   }
 
   body {
-    @apply text-gray-900 dark:text-gray-100;
+    @apply text-fg font-sans text-sm antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  code {
+    @apply font-mono text-[0.9em] px-1.5 py-0.5 rounded-md bg-subtle text-brand-ink border border-line;
+  }
+
+  strong,
+  b {
+    @apply font-bold;
   }
 }
 
 /* ==================== COMPONENTS LAYER ==================== */
 @layer components {
-  .card {
-    @apply bg-amber-100 dark:bg-gray-800 rounded-xl shadow-lg border border-amber-200 dark:border-gray-700 hover:shadow-xl transition-all duration-300;
+
+  /* ---------- Layout ---------- */
+  .page {
+    @apply w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1 space-y-5 sm:space-y-6;
+  }
+
+  /* ---------- Page header ---------- */
+  .page-header {
+    @apply flex items-start gap-4;
+  }
+
+  .page-header-icon {
+    @apply w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center flex-shrink-0 text-xl sm:text-2xl;
+  }
+
+  .page-title {
+    @apply text-2xl sm:text-3xl font-extrabold tracking-tight text-fg leading-tight;
+  }
+
+  .page-subtitle {
+    @apply mt-1 text-sm text-muted;
+  }
+
+  /* ---------- Panels ---------- */
+  .panel {
+    @apply bg-surface rounded-2xl border border-line shadow-[0_1px_2px_rgb(15_23_42/0.04)];
+  }
+
+  .panel-body {
+    @apply p-4 sm:p-5;
+  }
+
+  .panel-head {
+    @apply flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 pt-4 sm:pt-5;
+  }
+
+  .panel-title {
+    @apply flex items-center gap-2 text-base font-bold text-fg;
+  }
+
+  .panel-title>i {
+    @apply text-brand text-[0.95em];
+  }
+
+  .panel-sub {
+    @apply text-xs font-semibold text-muted;
+  }
+
+  .note {
+    @apply text-xs text-muted leading-relaxed;
+  }
+
+  /* ---------- Rules (collapsible info) ---------- */
+  .rules {
+    @apply rounded-2xl border border-line bg-surface;
+  }
+
+  .rules>summary {
+    @apply flex items-center gap-2 px-4 sm:px-5 py-3.5 cursor-pointer select-none text-sm font-bold text-fg list-none;
+  }
+
+  .rules>summary>i:first-child {
+    @apply text-brand;
+  }
+
+  .rules>summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .rules>summary .rules-chevron {
+    @apply ml-auto text-xs text-muted transition-transform duration-200;
+  }
+
+  .rules[open]>summary {
+    @apply border-b border-line;
+  }
+
+  .rules[open]>summary .rules-chevron {
+    @apply rotate-180;
+  }
+
+  .rules-body {
+    @apply px-4 sm:px-5 py-4 text-sm leading-relaxed text-fg-2 space-y-2;
+  }
+
+  .rules-body ul {
+    @apply list-disc pl-5 space-y-1;
+  }
+
+  /* ---------- Math (công thức, KaTeX) ---------- */
+  .math-section {
+    @apply space-y-2.5 pt-1;
+  }
+
+  .math-heading {
+    @apply flex items-center gap-2 text-xs font-bold text-fg-2;
+  }
+
+  .math-heading::after {
+    content: '';
+    @apply flex-1 h-px bg-line;
+  }
+
+  .math-grid {
+    @apply grid grid-cols-1 md:grid-cols-2 gap-3;
+  }
+
+  .math-card {
+    @apply rounded-xl border border-line bg-subtle px-4 py-3 min-w-0;
+  }
+
+  .math-card-label {
+    @apply flex items-center gap-1.5 text-xs font-bold text-muted mb-1;
+  }
+
+  .math-card-label>i {
+    @apply text-brand text-[0.9em];
+  }
+
+  .math-display {
+    @apply overflow-x-auto overflow-y-hidden text-fg;
+    padding-bottom: 6px;
+  }
+
+  .math-display .katex-display {
+    @apply my-1;
+  }
+
+  .math-vars {
+    @apply grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5;
+  }
+
+  .math-var {
+    @apply flex items-baseline gap-2 min-w-0;
+  }
+
+  .math-var-sym {
+    @apply flex-shrink-0 min-w-[3.25rem] text-fg;
+  }
+
+  .math-example {
+    @apply rounded-xl border border-brand-line bg-brand-soft/60 px-4 py-3 space-y-1.5 text-fg-2;
+  }
+
+  .katex {
+    font-size: 1.08em;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-colors duration-150 select-none disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+
+  .btn-sm {
+    @apply px-2.5 py-1.5 text-xs rounded-lg;
+  }
+
+  .btn-primary {
+    @apply bg-brand text-brand-on hover:bg-brand-hover shadow-sm;
+  }
+
+  .btn-soft {
+    @apply bg-subtle text-fg-2 border border-line hover:bg-hover hover:text-fg;
+  }
+
+  .btn-ghost {
+    @apply text-muted hover:bg-hover hover:text-fg;
+  }
+
+  .btn-danger {
+    @apply text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10;
+  }
+
+  .btn-icon {
+    @apply w-9 h-9 p-0;
+  }
+
+  /* Ẩn nhãn chữ trên màn hình rất nhỏ, chỉ giữ icon */
+  .btn-label {
+    @apply hidden sm:inline;
+  }
+
+  /* ---------- Segmented control (mode) ---------- */
+  .seg {
+    @apply inline-flex p-1 rounded-xl bg-subtle border border-line gap-1;
+  }
+
+  .seg>button {
+    @apply inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-bold text-muted hover:text-fg;
+  }
+
+  /* Thanh trượt của nút chế độ (do layout.js chèn vào). Nút đang chọn để nền trong suốt, thanh trượt làm nền */
+  .seg.has-thumb {
+    @apply relative isolate;
+  }
+
+  .seg-thumb {
+    @apply absolute left-0 top-1 bottom-1 -z-10 rounded-lg shadow-sm pointer-events-none;
+    will-change: transform, width;
+  }
+
+  .seg-thumb.is-ready {
+    transition: transform 380ms cubic-bezier(.65, 0, .25, 1), width 380ms cubic-bezier(.65, 0, .25, 1), background-color 380ms ease, opacity 200ms ease;
+  }
+
+  .seg-thumb[data-mode="encrypt"] {
+    @apply bg-red-600;
+  }
+
+  .seg-thumb[data-mode="decrypt"] {
+    @apply bg-green-700;
+  }
+
+  .seg.has-thumb>button {
+    transition: color 300ms ease, background-color 200ms ease;
+  }
+
+  .seg.has-thumb>button[aria-pressed="true"] {
+    @apply bg-transparent ring-0 shadow-none dark:bg-transparent;
+  }
+
+  .seg.has-thumb>button[aria-pressed="true"] i {
+    animation: seg-icon-pop 380ms cubic-bezier(.3, 1.6, .5, 1);
+  }
+
+  @keyframes seg-icon-pop {
+    0% { transform: scale(.6) rotate(-20deg); }
+    100% { transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .seg-thumb.is-ready { transition: none; }
+    .seg.has-thumb>button[aria-pressed="true"] i { animation: none; }
+  }
+
+  .seg>button[aria-pressed="true"] {
+    @apply bg-surface text-brand-ink shadow-sm ring-1 ring-line dark:bg-gray-950;
+  }
+
+  /* Chế độ: Mã hoá luôn màu đỏ, Giải mã luôn màu xanh lá (không theo màu của trang) */
+  .seg>[data-mode="encrypt"],
+  .seg>#mode-encrypt {
+    @apply text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300;
+  }
+
+  .seg>[data-mode="decrypt"],
+  .seg>#mode-decrypt {
+    @apply text-green-700 hover:bg-green-50 hover:text-green-800 dark:text-green-400 dark:hover:bg-green-500/10 dark:hover:text-green-300;
+  }
+
+  /* Nút đang chọn: chữ trắng */
+  .seg>[data-mode][aria-pressed="true"],
+  .seg>#mode-encrypt[aria-pressed="true"],
+  .seg>#mode-decrypt[aria-pressed="true"] {
+    @apply text-white hover:bg-transparent hover:text-white dark:text-white dark:hover:bg-transparent dark:hover:text-white;
+  }
+
+  /* Nền màu của nút đang chọn: thanh trượt (.seg-thumb) đảm nhận; quy tắc dưới chỉ dùng khi chưa có thanh trượt */
+  .seg:not(.has-thumb)>[data-mode="encrypt"][aria-pressed="true"],
+  .seg:not(.has-thumb)>#mode-encrypt[aria-pressed="true"] {
+    @apply bg-red-600 ring-red-600 hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-600;
+  }
+
+  .seg:not(.has-thumb)>[data-mode="decrypt"][aria-pressed="true"],
+  .seg:not(.has-thumb)>#mode-decrypt[aria-pressed="true"] {
+    @apply bg-green-700 ring-green-700 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-700;
+  }
+
+  /* ---------- Form fields ---------- */
+  .field {
+    @apply flex items-center gap-2 min-w-0;
+  }
+
+  .field-label {
+    @apply text-sm font-bold text-fg-2 whitespace-nowrap;
+  }
+
+  .input {
+    @apply w-full min-w-0 px-3 py-2 rounded-xl border border-line-strong/70 bg-surface text-sm text-fg placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/25 transition-colors dark:bg-subtle;
+  }
+
+  .input-key {
+    @apply font-mono uppercase tracking-wider;
+  }
+
+  .input-num {
+    @apply w-16 text-center font-mono;
+  }
+
+  select.input {
+    @apply pr-8 cursor-pointer;
+  }
+
+  .stepper {
+    @apply inline-flex items-center gap-1;
+  }
+
+  .toolbar {
+    @apply flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-4 flex-wrap;
+  }
+
+  .params {
+    @apply flex flex-wrap items-center gap-x-4 gap-y-3 flex-1 min-w-0;
+  }
+
+  /* ---------- Input / Output ---------- */
+  .io-grid {
+    @apply grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5;
+  }
+
+  /* Mỗi cột là một container: co được (min-w-0) và tự ẩn chữ trên nút khi hẹp → không đè lên cột bên cạnh */
+  .io-grid > * {
+    @apply min-w-0;
+    container-type: inline-size;
+  }
+
+  .io-head {
+    @apply flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2 min-h-9;
+  }
+
+  .io-label {
+    @apply min-w-0 text-sm font-bold text-fg;
+  }
+
+  .io-actions {
+    @apply flex flex-wrap items-center justify-end gap-1 ml-auto;
+  }
+
+  @container (max-width: 30rem) {
+    .io-head .btn-label {
+      display: none;
+    }
+  }
+
+  .io-foot {
+    @apply mt-1.5 flex items-center justify-between text-xs text-muted;
   }
 
   .input-area {
-    @apply w-full p-4 bg-white dark:bg-gray-700 rounded-lg border border-amber-200 dark:border-gray-600 focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:text-white dark:placeholder-gray-400 resize-none transition-all duration-200;
-    height: 192px;
+    @apply w-full p-3 sm:p-4 rounded-xl border border-line-strong/70 bg-surface font-mono text-base leading-relaxed tracking-wide text-fg placeholder:font-sans placeholder:tracking-normal placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/25 resize-y transition-colors dark:bg-subtle;
+    height: 176px;
+    min-height: 120px;
+  }
+
+  .input-area[readonly] {
+    @apply bg-subtle dark:bg-gray-800/40;
   }
 
   @media (max-width: 767px) {
     .input-area {
-      height: 134px;
-      padding: 12px;
+      height: 128px;
     }
   }
 
-  .btn-primary {
-    @apply px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-all duration-200 hover:shadow-lg focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800;
+  /* ---------- Chips / badges ---------- */
+  .chip {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-soft text-brand-ink;
   }
 
-  .btn-secondary {
-    @apply px-6 py-2.5 bg-gray-600 hover:bg-gray-700 text-white font-medium rounded-lg transition-all duration-200 hover:shadow-lg focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-700;
+  .alert {
+    @apply flex items-start gap-2 px-3.5 py-2.5 rounded-xl text-sm;
+  }
+
+  .alert-error {
+    @apply bg-red-50 text-red-700 border border-red-100 dark:bg-red-500/10 dark:text-red-300 dark:border-red-500/20;
+  }
+
+  .alert-info {
+    @apply bg-subtle text-fg-2 border border-line;
+  }
+
+  .alert-info>i {
+    @apply text-brand;
+  }
+
+  /* ---------- Vùng cuộn ngang: chừa khoảng dưới để thanh cuộn không đè lên nội dung ---------- */
+  .scroll-x {
+    @apply overflow-x-auto relative;
+    padding-bottom: 14px;
+  }
+
+  /* ---------- Tables ---------- */
+  /* .table-wrap là vùng cuộn (không viền); .table-frame là khung viền bên trong.
+     Thanh cuộn ngang nằm DƯỚI khung, cách bảng một khoảng → không che dòng cuối. */
+  .table-wrap {
+    @apply overflow-auto relative;
+    padding-bottom: 14px;
+  }
+
+  .table-frame {
+    @apply inline-block min-w-full align-top rounded-xl border border-line;
+    overflow: clip;
   }
 
   .table-encrypt {
-    @apply w-full text-sm text-left text-gray-500 dark:text-gray-400;
+    @apply w-full text-sm text-fg-2 border-collapse;
   }
 
-  .table-encrypt thead {
-    @apply text-xs text-gray-700 uppercase bg-amber-50 dark:bg-gray-700 dark:text-gray-400;
+  .table-encrypt thead th {
+    @apply bg-subtle text-xs font-bold text-muted;
   }
 
   .table-encrypt tbody tr {
-    @apply bg-white border-b border-amber-100 dark:bg-gray-800 dark:border-gray-700 hover:bg-amber-50 dark:hover:bg-gray-600;
+    @apply bg-surface border-b border-line last:border-b-0;
   }
 
   .table-encrypt td,
   .table-encrypt th {
-    @apply px-3 py-2 text-center whitespace-nowrap;
+    @apply px-2.5 py-1.5 text-center whitespace-nowrap;
   }
+
+  .table-encrypt .row-label {
+    @apply sticky left-0 z-10 text-left text-xs font-bold bg-subtle text-fg-2 border-r border-line;
+  }
+
+  .table-encrypt thead .row-label {
+    @apply z-20;
+  }
+
+  .table-encrypt .ch {
+    @apply block font-mono font-bold text-base leading-tight;
+  }
+
+  .table-encrypt .sub {
+    @apply block text-2xs leading-tight text-muted font-semibold;
+  }
+
+  /* Phép tính trong ô bảng — dựng bằng KaTeX */
+  .table-encrypt .calc {
+    @apply block text-xs leading-snug whitespace-nowrap text-violet-700 dark:text-violet-300;
+  }
+
+  .table-encrypt .calc .katex {
+    font-size: 1em;
+  }
+
+  .table-encrypt .hi {
+    @apply text-gray-950 font-bold;
+    background-color: var(--c-hi);
+  }
+
+  .table-encrypt .hi .ch,
+  .table-encrypt .hi .sub {
+    @apply text-gray-950;
+  }
+
+  .table-encrypt .col-hi {
+    @apply bg-brand-soft;
+  }
+
+  .table-encrypt .bad {
+    @apply bg-red-50 dark:bg-red-500/10;
+  }
+
+  .table-encrypt .bad .ch,
+  .table-encrypt .bad .sub {
+    @apply text-red-600 dark:text-red-400;
+  }
+
+  .table-encrypt .dim {
+    @apply text-gray-300 dark:text-gray-600;
+  }
+
+  .tone-plain {
+    @apply text-fg;
+  }
+
+  .tone-cipher {
+    @apply text-brand-ink;
+  }
+
+  .tone-key {
+    @apply text-violet-600 dark:text-violet-400;
+  }
+
+  .tone-alt {
+    @apply text-sky-600 dark:text-sky-400;
+  }
+
+  /* ---------- Grids (transposition / matrices) ---------- */
+  /* Cột cố định theo kích thước ô (max-content) → ô không bao giờ co lại và chồng lên nhau;
+     lưới rộng hơn màn hình thì cuộn ngang trong .scroll-x */
+  .cell-grid {
+    @apply inline-grid gap-1 w-max;
+  }
+
+  .cell {
+    @apply w-9 h-9 sm:w-10 sm:h-10 flex-shrink-0 flex items-center justify-center rounded-lg font-mono font-bold text-base bg-subtle text-fg border border-line;
+  }
+
+  .cell-grid-compact .cell {
+    @apply w-8 h-8 text-sm rounded-md sm:w-9 sm:h-9 sm:text-base;
+  }
+
+  .cell-head {
+    @apply bg-brand-soft text-brand-ink border-brand-line text-sm;
+  }
+
+  .cell-empty {
+    @apply bg-transparent border-dashed text-line-strong;
+  }
+
+  .cell-hi {
+    @apply text-gray-950;
+    background-color: var(--c-hi);
+    border-color: var(--c-hi-line);
+  }
+
+  /* ---------- Cards (home) ---------- */
+  .cipher-card {
+    @apply relative flex flex-col h-full p-5 rounded-2xl bg-surface border border-line shadow-[0_1px_2px_rgb(15_23_42/0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-900/5 hover:border-brand-line focus-visible:ring-2 focus-visible:ring-brand;
+  }
+
+  .icon-badge {
+    @apply w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .side-section {
+    @apply px-3 pt-5 pb-1.5 flex items-center justify-between text-xs font-semibold text-muted;
+  }
+
+  .side-link {
+    @apply relative flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-fg-2 hover:bg-hover hover:text-fg transition-colors;
+  }
+
+  .side-link .side-icon {
+    @apply w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 text-xs;
+  }
+
+  .side-link[aria-current="page"] {
+    @apply bg-brand-soft text-fg font-extrabold;
+  }
+
+  .side-link[aria-current="page"]::before {
+    content: '';
+    @apply absolute -left-3 top-1.5 bottom-1.5 w-1 rounded-r-full bg-brand;
+  }
+
+  .nav-btn {
+    @apply w-10 h-10 inline-flex items-center justify-center rounded-xl text-muted hover:bg-hover hover:text-fg transition-colors flex-shrink-0;
+  }
+}
+
+/* ==================== ACCENT COLORS (icon badges) ==================== */
+.accent-blue { @apply bg-blue-50 text-blue-600 ring-1 ring-blue-100 dark:bg-blue-500/15 dark:text-blue-400 dark:ring-0; }
+.accent-fuchsia { @apply bg-fuchsia-50 text-fuchsia-600 ring-1 ring-fuchsia-100 dark:bg-fuchsia-500/15 dark:text-fuchsia-400 dark:ring-0; }
+.accent-green { @apply bg-green-50 text-green-600 ring-1 ring-green-100 dark:bg-green-500/15 dark:text-green-400 dark:ring-0; }
+.accent-emerald { @apply bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-400 dark:ring-0; }
+.accent-indigo { @apply bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100 dark:bg-indigo-500/15 dark:text-indigo-400 dark:ring-0; }
+.accent-pink { @apply bg-pink-50 text-pink-600 ring-1 ring-pink-100 dark:bg-pink-500/15 dark:text-pink-400 dark:ring-0; }
+.accent-orange { @apply bg-orange-50 text-orange-600 ring-1 ring-orange-100 dark:bg-orange-500/15 dark:text-orange-400 dark:ring-0; }
+.accent-cyan { @apply bg-cyan-50 text-cyan-600 ring-1 ring-cyan-100 dark:bg-cyan-500/15 dark:text-cyan-400 dark:ring-0; }
+.accent-violet { @apply bg-violet-50 text-violet-600 ring-1 ring-violet-100 dark:bg-violet-500/15 dark:text-violet-400 dark:ring-0; }
+.accent-rose { @apply bg-rose-50 text-rose-600 ring-1 ring-rose-100 dark:bg-rose-500/15 dark:text-rose-400 dark:ring-0; }
+.accent-teal { @apply bg-teal-50 text-teal-600 ring-1 ring-teal-100 dark:bg-teal-500/15 dark:text-teal-400 dark:ring-0; }
+.accent-sky { @apply bg-sky-50 text-sky-600 ring-1 ring-sky-100 dark:bg-sky-500/15 dark:text-sky-400 dark:ring-0; }
+.accent-lime { @apply bg-lime-50 text-lime-700 ring-1 ring-lime-100 dark:bg-lime-500/15 dark:text-lime-400 dark:ring-0; }
+.accent-amber { @apply bg-amber-50 text-amber-700 ring-1 ring-amber-100 dark:bg-amber-500/15 dark:text-amber-400 dark:ring-0; }
+.accent-red { @apply bg-red-50 text-red-600 ring-1 ring-red-100 dark:bg-red-500/15 dark:text-red-400 dark:ring-0; }
+.accent-slate { @apply bg-slate-100 text-slate-600 ring-1 ring-slate-200 dark:bg-slate-500/15 dark:text-slate-400 dark:ring-0; }
+.accent-yellow { @apply bg-yellow-50 text-yellow-700 ring-1 ring-yellow-100 dark:bg-yellow-500/15 dark:text-yellow-400 dark:ring-0; }
+.accent-purple { @apply bg-purple-50 text-purple-600 ring-1 ring-purple-100 dark:bg-purple-500/15 dark:text-purple-400 dark:ring-0; }
+.accent-stone { @apply bg-stone-100 text-stone-700 ring-1 ring-stone-200 dark:bg-stone-500/15 dark:text-stone-300 dark:ring-0; }
+.accent-zinc { @apply bg-zinc-100 text-zinc-700 ring-1 ring-zinc-200 dark:bg-zinc-500/15 dark:text-zinc-300 dark:ring-0; }
+
+/* ==================== I18N: tránh nháy chữ trước khi dịch ==================== */
+html.i18n-pending [data-i18n],
+html.i18n-pending [data-i18n-html] {
+  visibility: hidden;
 }
 
 /* ==================== RANGE INPUT ==================== */
 input[type="range"] {
-  @apply w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700;
+  @apply w-full h-2 rounded-lg appearance-none cursor-pointer bg-line;
+  accent-color: var(--c-brand);
 }
 
 input[type="range"]::-webkit-slider-thumb {
-  @apply appearance-none w-5 h-5 rounded-full bg-blue-600 dark:bg-blue-500 cursor-pointer hover:bg-blue-700;
+  @apply appearance-none w-5 h-5 rounded-full bg-brand cursor-pointer border-2 border-white dark:border-gray-900 shadow;
 }
 
 input[type="range"]::-moz-range-thumb {
-  @apply w-5 h-5 rounded-full bg-blue-600 dark:bg-blue-500 cursor-pointer border-0 hover:bg-blue-700;
-}
-
-/* ==================== POPUP ANIMATIONS ==================== */
-@keyframes slideIn {
-  from {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-@keyframes fadeOut {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-  }
-}
-
-.animate-slide-in {
-  animation: slideIn 0.3s ease-out;
-}
-
-.animate-fade-out {
-  animation: fadeOut 0.3s ease-in;
-}
-
-/* ==================== BUTTON EFFECTS ==================== */
-button {
-  @apply transition-all duration-200;
-}
-
-button:active {
-  @apply scale-95;
+  @apply w-5 h-5 rounded-full bg-brand cursor-pointer border-2 border-white dark:border-gray-900;
 }
 
 /* ==================== NUMBER INPUT ==================== */
@@ -285,6 +694,25 @@ input[type="number"]::-webkit-outer-spin-button {
 
 input[type="number"] {
   -moz-appearance: textfield;
+}
+
+/* ==================== BUTTON PRESS ==================== */
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+button:focus {
+  outline: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--c-brand);
+  outline-offset: 2px;
 }
 
 /* ==================== KEYBOARD SHORTCUT ==================== */
@@ -316,7 +744,6 @@ html.os-other .kbd-ctrl {
 
 main {
   animation: pageFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: opacity, transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -325,288 +752,141 @@ main {
   }
 }
 
-/* ==================== SEARCH POPUP PANEL ==================== */
-@media (max-width: 767px) {
-  #search-popup-panel {
-    top: 72px !important;
-    height: 60vh;
-    max-height: 500px;
-  }
-}
-
-/* ==================== VIEW TOGGLE BUTTON ==================== */
-.view-toggle-text {
-  display: none;
-}
-
-@media (min-width: 640px) {
-  .view-toggle-text {
-    display: inline;
-  }
-}
-
-.view-toggle-btn i {
-  margin-right: 0;
-}
-
-@media (min-width: 640px) {
-  .view-toggle-btn i {
-    margin-right: 0.5rem;
-  }
-}
-
-/* ==================== RESET FOCUS OUTLINE ==================== */
-input:focus,
-textarea:focus,
-select:focus,
-button:focus {
-  outline: none;
-}
-
-/* ==================== SIDEBAR SCROLLBAR ==================== */
-.sidebar-scroll {
+/* ==================== SCROLLBARS ==================== */
+/* Thanh cuộn mảnh, dạng cổ điển (chiếm chỗ riêng) thay vì nổi đè lên nội dung */
+* {
   scrollbar-width: thin;
-  scrollbar-color: rgba(0, 0, 0, 0.12) transparent;
+  scrollbar-color: var(--c-scroll) transparent;
 }
 
-.dark .sidebar-scroll {
-  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
 }
 
-.sidebar-scroll::-webkit-scrollbar {
-  width: 6px;
-}
-
-.sidebar-scroll::-webkit-scrollbar-track {
+::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.sidebar-scroll::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.12);
-  border-radius: 10px;
+::-webkit-scrollbar-thumb {
+  background: var(--c-scroll);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 
-.dark .sidebar-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.sidebar-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.22);
-}
-
-.dark .sidebar-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.18);
-}
-
-/* ==================== SIDEBAR ACTIVE LINK ==================== */
-.sidebar-link-active {
-  background: linear-gradient(90deg, rgba(251, 191, 36, 0.14), rgba(251, 191, 36, 0.02)) !important;
-  color: #b45309 !important;
-  font-weight: 600;
-}
-
-.dark .sidebar-link-active {
-  background: linear-gradient(90deg, rgba(251, 191, 36, 0.12), rgba(251, 191, 36, 0.02)) !important;
-  color: #fbbf24 !important;
-}
-
-.sidebar-link-active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 22%;
-  bottom: 22%;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: #f59e0b;
-}
-
-.dark .sidebar-link-active::before {
-  background: #fbbf24;
-}
-
-.sidebar-link-active i {
-  color: #b45309 !important;
-}
-
-.dark .sidebar-link-active i {
-  color: #fbbf24 !important;
-}
-
-/* ==================== NAVBAR ICON BUTTONS ==================== */
-#tools-toggle,
-#search-mobile-trigger,
-#theme-toggle {
-  position: relative;
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  min-height: 40px;
-  max-width: 40px;
-  max-height: 40px;
-  padding: 0;
-  border-radius: 9999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  line-height: 1;
-  background: transparent !important;
-}
-
-#tools-toggle i,
-#search-mobile-trigger i,
-#theme-toggle i {
-  position: relative;
-  z-index: 1;
-  line-height: 1;
-  display: inline-block;
-}
-
-#tools-toggle::before,
-#search-mobile-trigger::before,
-#theme-toggle::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 32px;
-  height: 32px;
-  border-radius: 9999px;
-  background: transparent;
-  transition: background 0.2s ease;
-  pointer-events: none;
-  z-index: 0;
-}
-
-#tools-toggle:hover::before,
-#search-mobile-trigger:hover::before,
-#theme-toggle:hover::before {
-  background: rgba(251, 191, 36, 0.55);
-}
-
-.dark #tools-toggle:hover::before,
-.dark #search-mobile-trigger:hover::before,
-.dark #theme-toggle:hover::before {
-  background: rgba(75, 85, 99, 0.7);
-}
-
-#tools-toggle:focus,
-#tools-toggle:focus-visible,
-#search-mobile-trigger:focus,
-#search-mobile-trigger:focus-visible,
-#theme-toggle:focus,
-#theme-toggle:focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
-  --tw-ring-shadow: 0 0 #0000 !important;
-  --tw-ring-offset-shadow: 0 0 #0000 !important;
-}
-
-@media (max-width: 640px) {
-
-  #tools-toggle,
-  #search-mobile-trigger,
-  #theme-toggle {
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
-    min-height: 36px;
-    max-width: 36px;
-    max-height: 36px;
-  }
-
-  #tools-toggle::before,
-  #search-mobile-trigger::before,
-  #theme-toggle::before {
-    width: 28px;
-    height: 28px;
-  }
-}
-
-/* ==================== NAVBAR SEARCH VISIBILITY ==================== */
-@media (min-width: 768px) {
-  #search-trigger {
-    display: flex !important;
-  }
-
-  #search-mobile-trigger {
-    display: none !important;
-  }
-}
-
-@media (max-width: 767px) {
-  #search-trigger {
-    display: none !important;
-  }
-
-  #search-mobile-trigger {
-    display: inline-flex !important;
-  }
-}
-
-/* ==================== SCROLL CONTAINER + GLOBAL SCROLLBAR ==================== */
+/* ==================== APP SHELL ==================== */
 /*
- * html không scroll, #scroll-container đảm nhiệm scroll.
- * Dùng --vh (JS set) thay cho 100vh/100dvh để tránh lỗi address bar mobile.
- *
- * Fallback: nếu JS chưa chạy, dùng 1vh (best-effort).
+ * html không scroll: navbar cố định trên cùng, bên dưới là #app-shell gồm sidebar
+ * và #scroll-container (vùng cuộn nội dung). --vh do JS đặt để tránh lỗi thanh địa chỉ mobile.
  */
 html,
 body {
   height: calc(var(--vh, 1vh) * 100);
   min-height: 0;
-  /* override min-h-screen nếu lỡ còn sót trong HTML */
   overflow: hidden;
+}
+
+#app-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
 }
 
 #scroll-container {
   flex: 1;
+  min-width: 0;
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: #d4a373 transparent;
+  display: flex;
+  flex-direction: column;
+  -webkit-overflow-scrolling: touch;
 }
 
-html.dark #scroll-container {
-  scrollbar-color: #4b5563 transparent;
+/* Sidebar: drawer trượt trên mobile/tablet, cột cố định trên desktop (≥1024px) */
+#sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  width: 280px;
+  max-width: 86vw;
+  transform: translateX(-100%);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
 }
 
-#scroll-container::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+#sidebar.is-open {
+  transform: none;
 }
 
-#scroll-container::-webkit-scrollbar-track {
-  background: transparent;
+@media (min-width: 1024px) {
+  #sidebar {
+    position: static;
+    transform: none;
+    transition: none;
+    box-shadow: none;
+    z-index: auto;
+    width: 272px;
+    max-width: none;
+    flex-shrink: 0;
+  }
+
+  #sidebar .sidebar-mobile-only,
+  #sidebar-backdrop {
+    display: none;
+  }
+
+  html.sidebar-collapsed #sidebar {
+    display: none;
+  }
 }
 
-#scroll-container::-webkit-scrollbar-thumb {
-  background: #d4a373;
-  border-radius: 10px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-  transition: background 0.2s ease;
+/* ==================== MÀU CHỦ ĐẠO THEO TRANG ====================
+   Trang thuật toán có <html data-accent="<màu icon>">: mọi biến màu thương hiệu lấy theo màu đó.
+   Sáng: nền nút = 700 (chữ trắng, tương phản ≥ 4.5:1); tối: nền nút = 500, chữ 950. */
+[data-accent="red"] { --a-50: var(--color-red-50); --a-200: var(--color-red-200); --a-400: var(--color-red-400); --a-500: var(--color-red-500); --a-700: var(--color-red-700); --a-800: var(--color-red-800); --a-950: var(--color-red-950); }
+[data-accent="orange"] { --a-50: var(--color-orange-50); --a-200: var(--color-orange-200); --a-400: var(--color-orange-400); --a-500: var(--color-orange-500); --a-700: var(--color-orange-700); --a-800: var(--color-orange-800); --a-950: var(--color-orange-950); }
+[data-accent="amber"] { --a-50: var(--color-amber-50); --a-200: var(--color-amber-200); --a-400: var(--color-amber-400); --a-500: var(--color-amber-500); --a-700: var(--color-amber-700); --a-800: var(--color-amber-800); --a-950: var(--color-amber-950); }
+[data-accent="yellow"] { --a-50: var(--color-yellow-50); --a-200: var(--color-yellow-200); --a-400: var(--color-yellow-400); --a-500: var(--color-yellow-500); --a-700: var(--color-yellow-700); --a-800: var(--color-yellow-800); --a-950: var(--color-yellow-950); }
+[data-accent="lime"] { --a-50: var(--color-lime-50); --a-200: var(--color-lime-200); --a-400: var(--color-lime-400); --a-500: var(--color-lime-500); --a-700: var(--color-lime-700); --a-800: var(--color-lime-800); --a-950: var(--color-lime-950); }
+[data-accent="green"] { --a-50: var(--color-green-50); --a-200: var(--color-green-200); --a-400: var(--color-green-400); --a-500: var(--color-green-500); --a-700: var(--color-green-700); --a-800: var(--color-green-800); --a-950: var(--color-green-950); }
+[data-accent="emerald"] { --a-50: var(--color-emerald-50); --a-200: var(--color-emerald-200); --a-400: var(--color-emerald-400); --a-500: var(--color-emerald-500); --a-700: var(--color-emerald-700); --a-800: var(--color-emerald-800); --a-950: var(--color-emerald-950); }
+[data-accent="teal"] { --a-50: var(--color-teal-50); --a-200: var(--color-teal-200); --a-400: var(--color-teal-400); --a-500: var(--color-teal-500); --a-700: var(--color-teal-700); --a-800: var(--color-teal-800); --a-950: var(--color-teal-950); }
+[data-accent="cyan"] { --a-50: var(--color-cyan-50); --a-200: var(--color-cyan-200); --a-400: var(--color-cyan-400); --a-500: var(--color-cyan-500); --a-700: var(--color-cyan-700); --a-800: var(--color-cyan-800); --a-950: var(--color-cyan-950); }
+[data-accent="sky"] { --a-50: var(--color-sky-50); --a-200: var(--color-sky-200); --a-400: var(--color-sky-400); --a-500: var(--color-sky-500); --a-700: var(--color-sky-700); --a-800: var(--color-sky-800); --a-950: var(--color-sky-950); }
+[data-accent="blue"] { --a-50: var(--color-blue-50); --a-200: var(--color-blue-200); --a-400: var(--color-blue-400); --a-500: var(--color-blue-500); --a-700: var(--color-blue-700); --a-800: var(--color-blue-800); --a-950: var(--color-blue-950); }
+[data-accent="indigo"] { --a-50: var(--color-indigo-50); --a-200: var(--color-indigo-200); --a-400: var(--color-indigo-400); --a-500: var(--color-indigo-500); --a-700: var(--color-indigo-700); --a-800: var(--color-indigo-800); --a-950: var(--color-indigo-950); }
+[data-accent="violet"] { --a-50: var(--color-violet-50); --a-200: var(--color-violet-200); --a-400: var(--color-violet-400); --a-500: var(--color-violet-500); --a-700: var(--color-violet-700); --a-800: var(--color-violet-800); --a-950: var(--color-violet-950); }
+[data-accent="purple"] { --a-50: var(--color-purple-50); --a-200: var(--color-purple-200); --a-400: var(--color-purple-400); --a-500: var(--color-purple-500); --a-700: var(--color-purple-700); --a-800: var(--color-purple-800); --a-950: var(--color-purple-950); }
+[data-accent="fuchsia"] { --a-50: var(--color-fuchsia-50); --a-200: var(--color-fuchsia-200); --a-400: var(--color-fuchsia-400); --a-500: var(--color-fuchsia-500); --a-700: var(--color-fuchsia-700); --a-800: var(--color-fuchsia-800); --a-950: var(--color-fuchsia-950); }
+[data-accent="pink"] { --a-50: var(--color-pink-50); --a-200: var(--color-pink-200); --a-400: var(--color-pink-400); --a-500: var(--color-pink-500); --a-700: var(--color-pink-700); --a-800: var(--color-pink-800); --a-950: var(--color-pink-950); }
+[data-accent="rose"] { --a-50: var(--color-rose-50); --a-200: var(--color-rose-200); --a-400: var(--color-rose-400); --a-500: var(--color-rose-500); --a-700: var(--color-rose-700); --a-800: var(--color-rose-800); --a-950: var(--color-rose-950); }
+[data-accent="slate"] { --a-50: var(--color-slate-50); --a-200: var(--color-slate-200); --a-400: var(--color-slate-400); --a-500: var(--color-slate-500); --a-700: var(--color-slate-700); --a-800: var(--color-slate-800); --a-950: var(--color-slate-950); }
+[data-accent="stone"] { --a-50: var(--color-stone-50); --a-200: var(--color-stone-200); --a-400: var(--color-stone-400); --a-500: var(--color-stone-500); --a-700: var(--color-stone-700); --a-800: var(--color-stone-800); --a-950: var(--color-stone-950); }
+[data-accent="zinc"] { --a-50: var(--color-zinc-50); --a-200: var(--color-zinc-200); --a-400: var(--color-zinc-400); --a-500: var(--color-zinc-500); --a-700: var(--color-zinc-700); --a-800: var(--color-zinc-800); --a-950: var(--color-zinc-950); }
+
+[data-accent] {
+  --c-brand: var(--a-700);
+  --c-brand-hover: var(--a-800);
+  --c-brand-on: #ffffff;
+  --c-brand-ink: var(--a-700);
+  --c-brand-soft: var(--a-50);
+  --c-brand-line: var(--a-200);
+  --c-hi: var(--a-200);
+  --c-hi-line: var(--a-500);
 }
 
-#scroll-container::-webkit-scrollbar-thumb:hover {
-  background: #b8895a;
-  background-clip: padding-box;
-}
-
-html.dark #scroll-container::-webkit-scrollbar-thumb {
-  background: #4b5563;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-
-html.dark #scroll-container::-webkit-scrollbar-thumb:hover {
-  background: #6b7280;
-  background-clip: padding-box;
-}
-
-#scroll-container::-webkit-scrollbar-corner {
-  background: transparent;
+.dark[data-accent],
+.dark [data-accent] {
+  --c-brand: var(--a-500);
+  --c-brand-hover: var(--a-400);
+  --c-brand-on: var(--a-950);
+  --c-brand-ink: var(--a-400);
+  --c-brand-soft: color-mix(in oklab, var(--a-500) 12%, transparent);
+  --c-brand-line: color-mix(in oklab, var(--a-500) 35%, transparent);
+  --c-hi: var(--a-500);
+  --c-hi-line: var(--a-400);
 }

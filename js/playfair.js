@@ -1,4 +1,149 @@
-// ==================== PLAYFAIR CIPHER (Nga, 5×6) ====================
+// ==================== PLAYFAIR — từ điển ====================
+I18N.add({
+    vi: {
+        'pf.rules': `<p>Playfair mã hoá <strong>từng cặp ký tự</strong> (digraph) dựa trên lưới $5 \\times 6$ xây từ khoá. Bảng chữ cái bỏ <strong>Ё, Й, Ъ</strong> — còn 30 ký tự vừa khít lưới.</p>
+            <p>Khi nhập, <code>Ё→Е</code>, <code>Й→И</code>, <code>Ъ→Ь</code> được chuẩn hoá tự động. Ô nhập cho phép dấu cách.</p>
+            <p><strong>Biến thể xử lý cặp trùng:</strong></p>
+            <ul><li><strong>Gốc</strong> (mặc định) — như tài liệu cổ điển: <em>«Буквы биграмм могут совпадать»</em>, ký tự lặp trong cặp được giữ nguyên.</li>
+            <li><strong>Hiện đại</strong> — chèn <strong>Х</strong> (hoặc <strong>Ф</strong> khi trùng Х) giữa hai ký tự lặp trong một cặp.</li></ul>
+            <p>Cả hai biến thể đều thêm <strong>Х</strong> ở cuối nếu độ dài văn bản lẻ.</p>`,
+        'pf.ex': `<p>Khoá <code>ТРАВА</code> → hàng $0$ của lưới là <code>ТРАВБГ</code>, cột $0$ là <code>ТДЛУЩ</code>.</p>
+<ul><li>Khác hàng và cột: <code>ПР</code> $= (2, 4), (0, 1) \\mapsto (2, 1), (0, 4)$ = <code>МБ</code></li>
+<li>Cùng hàng: <code>ТР</code> $= (0, 0), (0, 1) \\mapsto (0, 1), (0, 2)$ = <code>РА</code></li>
+<li>Cùng cột: <code>ТД</code> $= (0, 0), (1, 0) \\mapsto (1, 0), (2, 0)$ = <code>ДЛ</code></li></ul>
+<p><code>ПРИВЕТ МИР</code> → <code>МБЗБД РПЕАФ</code>.</p>`,
+        'pf.fRow': `Cùng hàng`,
+        'pf.fCol': `Cùng cột`,
+        'pf.fRect': `Khác hàng và cột — đổi góc hình chữ nhật`,
+        'pf.vr': `hàng trong lưới, $0 \\dots 4$`,
+        'pf.vc': `cột trong lưới, $0 \\dots 5$`,
+        'pf.vpm': `$+$ khi mã hoá (sang phải / xuống dưới), $-$ khi giải mã`,
+        'pf.modern': 'Biến thể hiện đại',
+        'pf.modernTitle': 'BIẾN THỂ HIỆN ĐẠI',
+        'pf.modernInfo': 'Chèn <strong>Х</strong> (hoặc <strong>Ф</strong> khi trùng Х) giữa hai ký tự lặp trong một cặp — giống Playfair hiện đại. Mặc định tắt.',
+        'pf.grid': 'Bảng Playfair $5 \\times 6$',
+        'pf.gridSub': '(30 ký tự — bỏ Ё, Й, Ъ)',
+        'pf.anim': 'Hoạt ảnh',
+        'pf.progress': 'Tiến trình',
+        'pf.speed': 'Tốc độ',
+        'pf.reset': 'Reset', 'pf.back10': 'Lùi 10 bước', 'pf.back1': 'Lùi 1 bước', 'pf.fwd1': 'Tiến 1 bước', 'pf.fwd10': 'Tiến 10 bước',
+        'pf.playPause': 'Chạy / Tạm dừng', 'pf.speedDown': 'Giảm tốc độ', 'pf.speedUp': 'Tăng tốc độ',
+        'pf.phPlain': 'Nhập văn bản tiếng Nga — có thể có dấu cách (ví dụ: ПРИВЕТ МИР)',
+        'pf.invalid': 'Ký tự không hợp lệ đã bị loại bỏ: {c}. Chỉ chấp nhận А–Я (trừ Ё, Й, Ъ) và dấu cách.',
+        'pf.invalidKey': 'Ký tự không hợp lệ trong khoá: {c}. Chỉ chấp nhận А–Я (trừ Ё, Й, Ъ).',
+        'pf.ruleRow': 'Cùng hàng → dịch phải (mã hoá) / trái (giải mã)',
+        'pf.ruleCol': 'Cùng cột → dịch xuống (mã hoá) / lên (giải mã)',
+        'pf.ruleRect': 'Khác hàng & cột → đổi góc hình chữ nhật',
+        'pf.ruleUnknown': 'Không xác định',
+        'pf.pair1': 'Cặp 1 (gốc)', 'pf.pair2': 'Cặp 2 (gốc)', 'pf.both': 'Ô trùng',
+        'pf.empty': 'Nhập văn bản để bắt đầu hoạt ảnh',
+        'pf.ready': 'Sẵn sàng — {n} cặp ký tự. Nhấn Play hoặc +1 để bắt đầu.',
+        'pf.step': 'Bước {i}/{n}',
+        'pf.accCipher': 'Bản mã tích luỹ:', 'pf.accPlain': 'Bản rõ tích luỹ:',
+        'pf.list': 'Danh sách cặp ký tự',
+    },
+    en: {
+        'pf.rules': `<p>Playfair encrypts <strong>pairs of letters</strong> (digraphs) using a $5 \\times 6$ grid built from the key. The alphabet drops <strong>Ё, Й, Ъ</strong>, leaving exactly 30 letters.</p>
+            <p>While typing, <code>Ё→Е</code>, <code>Й→И</code>, <code>Ъ→Ь</code> are normalized automatically. Spaces are allowed.</p>
+            <p><strong>Handling repeated letters in a pair:</strong></p>
+            <ul><li><strong>Original</strong> (default) — as in the classical texts: <em>«Буквы биграмм могут совпадать»</em>, repeated letters stay as they are.</li>
+            <li><strong>Modern</strong> — insert <strong>Х</strong> (or <strong>Ф</strong> when the letter is Х) between two identical letters of a pair.</li></ul>
+            <p>Both variants append <strong>Х</strong> when the text length is odd.</p>`,
+        'pf.ex': `<p>Key <code>ТРАВА</code> → row $0$ of the grid is <code>ТРАВБГ</code>, column $0$ is <code>ТДЛУЩ</code>.</p>
+<ul><li>Different row and column: <code>ПР</code> $= (2, 4), (0, 1) \\mapsto (2, 1), (0, 4)$ = <code>МБ</code></li>
+<li>Same row: <code>ТР</code> $= (0, 0), (0, 1) \\mapsto (0, 1), (0, 2)$ = <code>РА</code></li>
+<li>Same column: <code>ТД</code> $= (0, 0), (1, 0) \\mapsto (1, 0), (2, 0)$ = <code>ДЛ</code></li></ul>
+<p><code>ПРИВЕТ МИР</code> → <code>МБЗБД РПЕАФ</code>.</p>`,
+        'pf.fRow': `Same row`,
+        'pf.fCol': `Same column`,
+        'pf.fRect': `Different row and column — swap rectangle corners`,
+        'pf.vr': `row in the grid, $0 \\dots 4$`,
+        'pf.vc': `column in the grid, $0 \\dots 5$`,
+        'pf.vpm': `$+$ when encrypting (right / down), $-$ when decrypting`,
+        'pf.modern': 'Modern variant',
+        'pf.modernTitle': 'MODERN VARIANT',
+        'pf.modernInfo': 'Insert <strong>Х</strong> (or <strong>Ф</strong> when the letter is Х) between two identical letters of a pair — as in modern Playfair. Off by default.',
+        'pf.grid': 'Playfair $5 \\times 6$ grid',
+        'pf.gridSub': '(30 letters — without Ё, Й, Ъ)',
+        'pf.anim': 'Animation',
+        'pf.progress': 'Progress',
+        'pf.speed': 'Speed',
+        'pf.reset': 'Reset', 'pf.back10': 'Back 10 steps', 'pf.back1': 'Back 1 step', 'pf.fwd1': 'Forward 1 step', 'pf.fwd10': 'Forward 10 steps',
+        'pf.playPause': 'Play / Pause', 'pf.speedDown': 'Slower', 'pf.speedUp': 'Faster',
+        'pf.phPlain': 'Enter Russian text — spaces allowed (e.g. ПРИВЕТ МИР)',
+        'pf.invalid': 'Invalid characters removed: {c}. Only А–Я (except Ё, Й, Ъ) and spaces are accepted.',
+        'pf.invalidKey': 'Invalid key characters: {c}. Only А–Я (except Ё, Й, Ъ) are accepted.',
+        'pf.ruleRow': 'Same row → shift right (encrypt) / left (decrypt)',
+        'pf.ruleCol': 'Same column → shift down (encrypt) / up (decrypt)',
+        'pf.ruleRect': 'Different row & column → swap rectangle corners',
+        'pf.ruleUnknown': 'Unknown',
+        'pf.pair1': 'Pair letter 1', 'pf.pair2': 'Pair letter 2', 'pf.both': 'Shared cell',
+        'pf.empty': 'Enter some text to start the animation',
+        'pf.ready': 'Ready — {n} pairs. Press Play or +1 to start.',
+        'pf.step': 'Step {i}/{n}',
+        'pf.accCipher': 'Ciphertext so far:', 'pf.accPlain': 'Plaintext so far:',
+        'pf.list': 'Digraphs',
+    },
+    ru: {
+        'pf.rules': `<p>Шифр Плейфера шифрует <strong>пары букв</strong> (биграммы) по таблице $5 \\times 6$, построенной по ключу. Из алфавита исключены <strong>Ё, Й, Ъ</strong> — остаётся ровно 30 букв.</p>
+            <p>При вводе <code>Ё→Е</code>, <code>Й→И</code>, <code>Ъ→Ь</code> заменяются автоматически. Пробелы допускаются.</p>
+            <p><strong>Совпадающие буквы в биграмме:</strong></p>
+            <ul><li><strong>Классический</strong> вариант (по умолчанию): <em>«Буквы биграмм могут совпадать»</em> — повтор сохраняется.</li>
+            <li><strong>Современный</strong> вариант — между одинаковыми буквами биграммы вставляется <strong>Х</strong> (или <strong>Ф</strong>, если буква — Х).</li></ul>
+            <p>В обоих вариантах при нечётной длине в конец добавляется <strong>Х</strong>.</p>`,
+        'pf.ex': `<p>Ключ <code>ТРАВА</code> → строка $0$ таблицы — <code>ТРАВБГ</code>, столбец $0$ — <code>ТДЛУЩ</code>.</p>
+<ul><li>Разные строки и столбцы: <code>ПР</code> $= (2, 4), (0, 1) \\mapsto (2, 1), (0, 4)$ = <code>МБ</code></li>
+<li>Одна строка: <code>ТР</code> $= (0, 0), (0, 1) \\mapsto (0, 1), (0, 2)$ = <code>РА</code></li>
+<li>Один столбец: <code>ТД</code> $= (0, 0), (1, 0) \\mapsto (1, 0), (2, 0)$ = <code>ДЛ</code></li></ul>
+<p><code>ПРИВЕТ МИР</code> → <code>МБЗБД РПЕАФ</code>.</p>`,
+        'pf.fRow': `Одна строка`,
+        'pf.fCol': `Один столбец`,
+        'pf.fRect': `Разные строки и столбцы — углы прямоугольника`,
+        'pf.vr': `строка таблицы, $0 \\dots 4$`,
+        'pf.vc': `столбец таблицы, $0 \\dots 5$`,
+        'pf.vpm': `$+$ при зашифровании (вправо / вниз), $-$ при расшифровании`,
+        'pf.modern': 'Современный вариант',
+        'pf.modernTitle': 'СОВРЕМЕННЫЙ ВАРИАНТ',
+        'pf.modernInfo': 'Между одинаковыми буквами биграммы вставляется <strong>Х</strong> (или <strong>Ф</strong>, если буква — Х), как в современном шифре Плейфера. По умолчанию выключено.',
+        'pf.grid': 'Таблица Плейфера $5 \\times 6$',
+        'pf.gridSub': '(30 букв — без Ё, Й, Ъ)',
+        'pf.anim': 'Анимация',
+        'pf.progress': 'Ход',
+        'pf.speed': 'Скорость',
+        'pf.reset': 'Сброс', 'pf.back10': 'Назад на 10 шагов', 'pf.back1': 'Назад на 1 шаг', 'pf.fwd1': 'Вперёд на 1 шаг', 'pf.fwd10': 'Вперёд на 10 шагов',
+        'pf.playPause': 'Пуск / Пауза', 'pf.speedDown': 'Медленнее', 'pf.speedUp': 'Быстрее',
+        'pf.phPlain': 'Введите русский текст — пробелы допускаются (например: ПРИВЕТ МИР)',
+        'pf.invalid': 'Удалены недопустимые символы: {c}. Допускаются только А–Я (кроме Ё, Й, Ъ) и пробел.',
+        'pf.invalidKey': 'Недопустимые символы в ключе: {c}. Допускаются только А–Я (кроме Ё, Й, Ъ).',
+        'pf.ruleRow': 'Одна строка → сдвиг вправо (зашифр.) / влево (расшифр.)',
+        'pf.ruleCol': 'Один столбец → сдвиг вниз (зашифр.) / вверх (расшифр.)',
+        'pf.ruleRect': 'Разные строка и столбец → углы прямоугольника',
+        'pf.ruleUnknown': 'Не определено',
+        'pf.pair1': 'Буква 1 пары', 'pf.pair2': 'Буква 2 пары', 'pf.both': 'Общая клетка',
+        'pf.empty': 'Введите текст, чтобы запустить анимацию',
+        'pf.ready': 'Готово — биграмм: {n}. Нажмите Play или +1.',
+        'pf.step': 'Шаг {i}/{n}',
+        'pf.accCipher': 'Шифртекст:', 'pf.accPlain': 'Открытый текст:',
+        'pf.list': 'Список биграмм',
+    },
+});
+
+// Phần quy tắc (công thức KaTeX) — dựng bằng module chung js/math.js
+GrassMath.mountRules('[data-rules="playfair"]', {
+    rules: 'pf.rules',
+    example: 'pf.ex',
+    math: {
+        cards: [
+            { icon: 'fa-arrows-left-right', label: 'pf.fRow', wide: true, tex: String.raw`(r, c_1),\ (r, c_2) \;\longmapsto\; \bigl(r,\ (c_1 \pm 1) \bmod 6\bigr),\ \bigl(r,\ (c_2 \pm 1) \bmod 6\bigr)` },
+            { icon: 'fa-arrows-up-down', label: 'pf.fCol', wide: true, tex: String.raw`(r_1, c),\ (r_2, c) \;\longmapsto\; \bigl((r_1 \pm 1) \bmod 5,\ c\bigr),\ \bigl((r_2 \pm 1) \bmod 5,\ c\bigr)` },
+            { icon: 'fa-vector-square', label: 'pf.fRect', wide: true, tex: String.raw`(r_1, c_1),\ (r_2, c_2) \;\longmapsto\; (r_1, c_2),\ (r_2, c_1)` },
+        ],
+        alphabet: false,
+        vars: [['r', 'pf.vr'], ['c', 'pf.vc'], [String.raw`\pm`, 'pf.vpm']],
+    },
+});
+
+// ==================== PLAYFAIR CIPHER (Nga, $5 \\times 6$) ====================
 
 const PLAYFAIR_ALPHABET = 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЬЫЭЮЯ';
 const PLAYFAIR_FILLER = 'Х';
@@ -59,7 +204,7 @@ function handlePlayfairInputWithCursor(textarea, showAlert = true) {
         const list = [...invalidChars].slice(0, 5).join(', ');
         const more = invalidChars.size > 5 ? '...' : '';
         GrassCCT.showMessage(
-            `Ký tự không hợp lệ đã bị loại bỏ: ${list}${more}. Chỉ chấp nhận А-Я (trừ Ё, Й, Ъ) và dấu cách.`,
+            I18N.t('pf.invalid', { c: list + more }),
             'error'
         );
     }
@@ -102,7 +247,7 @@ function handlePlayfairKeyInput(textarea, showAlert = true) {
         const unique = [...new Set(invalidChars)].slice(0, 5).join(', ');
         const more = invalidChars.length > 5 ? '...' : '';
         GrassCCT.showMessage(
-            `Ký tự không hợp lệ trong khoá: ${unique}${more}. Chỉ chấp nhận А-Я (trừ Ё, Й, Ъ).`,
+            I18N.t('pf.invalidKey', { c: unique + more }),
             'error'
         );
     }
@@ -246,10 +391,10 @@ function decryptPair(grid, a, b) {
 
 function getRuleText(rule) {
     return {
-        row: 'Cùng hàng → dịch phải (mã hoá) / trái (giải mã)',
-        col: 'Cùng cột → dịch xuống (mã hoá) / lên (giải mã)',
-        rect: 'Khác hàng & cột → đổi góc hình chữ nhật',
-        unknown: 'Không xác định'
+        row: I18N.t('pf.ruleRow'),
+        col: I18N.t('pf.ruleCol'),
+        rect: I18N.t('pf.ruleRect'),
+        unknown: I18N.t('pf.ruleUnknown')
     }[rule] || '';
 }
 
@@ -259,11 +404,11 @@ function buildGridTable(grid, cellStates, withArrows = false) {
     const padding = withArrows ? 'padding: 82px 14px;' : '';
     let html = `<div class="playfair-grid-wrapper" style="width: max-content; margin: 0 auto; position: relative; ${padding}">`;
     html += '<table class="playfair-grid"><thead><tr><th></th>';
-    for (let c = 1; c <= PLAYFAIR_COLS; c++) html += `<th>${c}</th>`;
+    for (let c = 0; c < PLAYFAIR_COLS; c++) html += `<th>${c}</th>`;
     html += '</tr></thead><tbody>';
 
     for (let r = 0; r < PLAYFAIR_ROWS; r++) {
-        html += `<tr><th>${r + 1}</th>`;
+        html += `<tr><th>${r}</th>`;
         for (let c = 0; c < PLAYFAIR_COLS; c++) {
             const char = grid[r][c];
             const state = cellStates[`${r},${c}`] || '';
@@ -453,18 +598,18 @@ function renderStage() {
     let html = '<div style="overflow-x: auto;">' + buildGridTable(playfairState.grid, cellStates, true) + '</div>';
 
     html += `
-        <div class="mt-3 flex flex-wrap justify-center gap-3 text-xs text-gray-500 dark:text-gray-400 items-center">
+        <div class="mt-3 flex flex-wrap justify-center gap-3 text-xs text-muted items-center">
             <span class="flex items-center gap-1.5">
                 <span class="inline-block w-3 h-3 rounded" style="background:#dbeafe;box-shadow:inset 0 0 0 1.5px #3b82f6;"></span>
-                Cặp 1 (gốc)
+                ${I18N.t('pf.pair1')}
             </span>
             <span class="flex items-center gap-1.5">
                 <span class="inline-block w-3 h-3 rounded" style="background:#fae8ff;box-shadow:inset 0 0 0 1.5px #d946ef;"></span>
-                Cặp 2 (gốc)
+                ${I18N.t('pf.pair2')}
             </span>
             <span class="flex items-center gap-1.5">
                 <span class="inline-block w-3 h-3 rounded" style="background:#fde68a;box-shadow:inset 0 0 0 1.5px #f59e0b;"></span>
-                Ô trùng
+                ${I18N.t('pf.both')}
             </span>
             ${current ? `
                 <span class="text-gray-300 dark:text-gray-600">|</span>
@@ -492,17 +637,17 @@ function updateStatusText(current) {
     if (!el) return;
     if (!current) {
         if (playfairState.totalSteps === 0) {
-            el.innerHTML = '<span class="text-gray-400">Nhập văn bản để bắt đầu hoạt ảnh</span>';
+            el.innerHTML = `<span class="text-muted">${I18N.t('pf.empty')}</span>`;
         } else {
-            el.innerHTML = `<span class="text-gray-500">Sẵn sàng — ${playfairState.totalSteps} cặp ký tự. Nhấn Play hoặc +1 để bắt đầu.</span>`;
+            el.innerHTML = `<span class="text-muted">${I18N.t('pf.ready', { n: playfairState.totalSteps })}</span>`;
         }
         return;
     }
     el.innerHTML = `
-        <strong class="text-blue-600 dark:text-blue-400">Bước ${playfairState.currentStep + 1}/${playfairState.totalSteps}</strong>
+        <strong class="text-blue-600 dark:text-blue-400">${I18N.t('pf.step', { i: playfairState.currentStep + 1, n: playfairState.totalSteps })}</strong>
         <span class="mx-2">·</span>
         <span class="pair-badge pair-input">${current.input[0]}${current.input[1]}</span>
-        <i class="fas fa-arrow-right mx-1.5 text-gray-400"></i>
+        <i class="fas fa-arrow-right mx-1.5 text-muted"></i>
         <span class="pair-badge pair-output">${current.output[0]}${current.output[1]}</span>
     `;
 }
@@ -527,9 +672,9 @@ function updatePartialResult() {
     if (playfairState.currentStep < 0) { el.innerHTML = ''; return; }
     let partial = '';
     for (let i = 0; i <= playfairState.currentStep; i++) partial += playfairState.digraphs[i].output.join('');
-    const label = playfairState.mode === 'encrypt' ? 'Bản mã' : 'Bản rõ';
+    const label = I18N.t(playfairState.mode === 'encrypt' ? 'pf.accCipher' : 'pf.accPlain');
     el.innerHTML = `
-        <span class="text-xs text-gray-500 dark:text-gray-400">${label} tích lũy:</span>
+        <span class="text-xs text-muted">${label}</span>
         <span class="font-mono font-bold text-base text-blue-700 dark:text-blue-400 ml-2">${GrassCCT.formatResult(partial)}</span>
     `;
 }
@@ -539,7 +684,7 @@ function updateDigraphList() {
     if (!el) return;
     if (playfairState.totalSteps === 0) { el.innerHTML = ''; return; }
 
-    let html = '<div class="text-xs uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400 mb-2"><i class="fas fa-list mr-1"></i>Danh sách cặp ký tự</div><div class="flex flex-wrap gap-1">';
+    let html = `<div class="text-xs font-bold text-fg-2 mb-2"><i class="fas fa-list mr-1"></i>${I18N.t('pf.list')}</div><div class="flex flex-wrap gap-1">`;
     playfairState.digraphs.forEach((dg, i) => {
         let cls = 'digraph-item';
         if (i < playfairState.currentStep) cls += ' done';
@@ -726,20 +871,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function updateUI() {
         const isEncrypt = playfairState.mode === 'encrypt';
-        if (inputLabel) inputLabel.textContent = isEncrypt ? 'Văn bản gốc' : 'Văn bản mã hoá';
-        if (outputLabel) outputLabel.textContent = isEncrypt ? 'Văn bản mã hoá' : 'Văn bản gốc';
-        if (input) input.placeholder = isEncrypt
-            ? 'Nhập văn bản tiếng Nga — có thể có dấu cách (ví dụ: ПРИВЕТ МИР)'
-            : 'Nhập văn bản đã mã hoá';
+        if (inputLabel) inputLabel.textContent = I18N.t(isEncrypt ? 'io.plain' : 'io.cipher');
+        if (outputLabel) outputLabel.textContent = I18N.t(isEncrypt ? 'io.cipher' : 'io.plain');
+        if (input) input.placeholder = I18N.t(isEncrypt ? 'pf.phPlain' : 'io.phCipher');
 
         if (modeEncrypt && modeDecrypt) {
-            if (isEncrypt) {
-                modeEncrypt.className = 'px-4 py-2 bg-red-500 border-2 border-red-500 text-white rounded-lg text-sm font-medium transition-colors shadow-md';
-                modeDecrypt.className = 'px-4 py-2 bg-transparent border-2 border-blue-400 text-blue-500 dark:text-blue-400 rounded-lg text-sm font-medium transition-colors hover:bg-blue-50 dark:hover:bg-blue-900/20';
-            } else {
-                modeDecrypt.className = 'px-4 py-2 bg-blue-500 border-2 border-blue-500 text-white rounded-lg text-sm font-medium transition-colors shadow-md';
-                modeEncrypt.className = 'px-4 py-2 bg-transparent border-2 border-red-400 text-red-500 dark:text-red-400 rounded-lg text-sm font-medium transition-colors hover:bg-red-50 dark:hover:bg-red-900/20';
-            }
+            modeEncrypt.setAttribute('aria-pressed', String(isEncrypt));
+            modeDecrypt.setAttribute('aria-pressed', String(!isEncrypt));
         }
     }
 
@@ -919,7 +1057,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (output) output.value = '';
         playfairState.currentStep = -1;
         pauseAnimation();
-        GrassCCT.showMessage('Đã xoá nội dung!', 'info');
+        GrassCCT.showMessage(I18N.t('msg.cleared'), 'info');
         updatePlayfair();
     });
 
@@ -968,6 +1106,19 @@ document.addEventListener('DOMContentLoaded', function () {
         else if (e.code === 'ArrowLeft') { e.preventDefault(); stepBack(e.shiftKey ? 10 : 1); }
     });
 
+    // Đổi ngôn ngữ → vẽ lại nhãn và vùng hoạt ảnh
+    document.addEventListener('langchange', () => { updateUI(); renderStage(); });
+
     updateUI();
+    updatePlayfair();
+});
+
+// Câu truyền sang từ trang "Thử tất cả" (?text=…). Đăng ký sau trình khởi tạo nên chạy sau nó.
+document.addEventListener('DOMContentLoaded', () => {
+    const carried = GrassCCT.urlParam('text');
+    const input = document.getElementById('playfair-input');
+    if (!carried || !input) return;
+    input.value = carried;
+    handlePlayfairInputWithCursor(input, false);
     updatePlayfair();
 });

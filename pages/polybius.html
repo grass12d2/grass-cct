@@ -1,145 +1,44 @@
 <!DOCTYPE html>
-<html lang="vi" class="light">
+<html lang="vi" class="i18n-pending" data-accent="green">
 
 <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Polybius square – Grass CCT</title>
     <script>
+        // Áp dụng theme + ngôn ngữ trước khi vẽ để tránh nháy
         (function () {
+            var d = document.documentElement;
             try {
                 var s = localStorage.getItem('theme');
-                var d = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                if (s === 'dark' || (!s && d)) document.documentElement.classList.add('dark');
+                if (s === 'dark' || (!s && window.matchMedia('(prefers-color-scheme: dark)').matches)) d.classList.add('dark');
+                var l = localStorage.getItem('lang');
+                if (l) d.lang = l;
+                if (localStorage.getItem('sidebar') === 'collapsed') d.classList.add('sidebar-collapsed');
             } catch (e) { }
+            setTimeout(function () { d.classList.remove('i18n-pending'); }, 1500);
         })();
     </script>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Polybius - Grass CCT</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
-    <link rel="stylesheet" href="../css/output.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" />
+    <link rel="stylesheet" href="../css/output.css?v=3a53f948" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
 </head>
 
-<body class="bg-amber-50 dark:bg-gray-900 flex flex-col">
-    <!-- Navbar -->
-    <div id="navbar-placeholder"></div>
+<body>
+    <main id="app" class="page"></main>
 
-    <!-- Sidebar (drawer) -->
-    <div id="sidebar-placeholder"></div>
-
-    <main class="max-w-screen-xl mx-auto p-6 flex-1 w-full">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6 text-center">Mã hoá Polybius</h1>
-
-        <div class="bg-green-100 dark:bg-gray-800 border border-green-200 dark:border-gray-700 p-4 rounded-lg mb-6">
-            <p class="text-sm text-gray-700 dark:text-gray-300">
-                <i class="fas fa-info-circle text-green-500 mr-1"></i>
-                <strong>Quy tắc:</strong>
-                Mỗi chữ cái tiếng Nga (А-Я) tương ứng với một cặp số (hàng, cột) trong bảng 6×6.
-                <br>
-                Kết quả mã hoá là các cặp số, được chia thành cụm 5 số, cách nhau bằng dấu cách.
-                <br>
-                <strong>Ví dụ:</strong> "ПРИВЕТ" → 32 45 36 42 52 → <code>32453 64252</code>
-                <br>
-                <span class="text-red-500 dark:text-red-400">
-                    <i class="fas fa-exclamation-triangle mr-1"></i>
-                    <strong>Lưu ý:</strong> Chỉ chấp nhận chữ cái А-Я và dấu cách.
-                    Các cặp số <strong>63, 64, 65, 66</strong> không đại diện cho ký tự nào (ô trống).
-                </span>
-            </p>
-        </div>
-
-        <div class="space-y-6">
-            <!-- Controls -->
-            <div
-                class="flex flex-wrap items-center gap-4 p-4 bg-amber-100 dark:bg-gray-800 rounded-lg shadow border border-amber-200 dark:border-gray-700">
-                <div class="flex items-center gap-2">
-                    <button id="mode-encrypt"
-                        class="px-4 py-2 bg-red-500 border-2 border-red-500 text-white rounded-lg text-sm font-medium transition-colors shadow-md">
-                        <i class="fas fa-lock mr-1"></i> Mã hoá
-                    </button>
-                    <button id="mode-decrypt"
-                        class="px-4 py-2 bg-transparent border-2 border-blue-400 text-blue-500 dark:text-blue-400 rounded-lg text-sm font-medium transition-colors hover:bg-blue-50 dark:hover:bg-blue-900/20">
-                        <i class="fas fa-lock-open mr-1"></i> Giải mã
-                    </button>
-                </div>
-            </div>
-
-            <!-- Input/Output -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <label id="input-label" class="text-sm font-medium dark:text-white">Văn bản gốc</label>
-                        <div class="flex items-center gap-2">
-                            <button id="paste-btn"
-                                class="px-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-xs font-medium transition-colors">
-                                <i class="fas fa-paste mr-1"></i> Dán
-                            </button>
-                            <button id="copy-input-btn"
-                                class="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-xs font-medium transition-colors">
-                                <i class="fas fa-copy mr-1"></i> Sao chép
-                            </button>
-                        </div>
-                    </div>
-                    <textarea id="polybius-input" class="input-area" spellcheck="false" autocorrect="off"
-                        autocapitalize="off" placeholder="Nhập văn bản tiếng Nga (ví dụ: ПРИВЕТ)"></textarea>
-                </div>
-                <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <label id="output-label" class="text-sm font-medium dark:text-white">Văn bản mã hoá</label>
-                        <div class="flex items-center gap-2">
-                            <button id="copy-output-btn"
-                                class="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-xs font-medium transition-colors">
-                                <i class="fas fa-copy mr-1"></i> Sao chép
-                            </button>
-                            <button id="clear-btn"
-                                class="px-3 py-1.5 bg-red-500 hover:bg-red-600 text-white rounded-lg text-xs font-medium transition-colors">
-                                <i class="fas fa-trash mr-1"></i> Xoá
-                            </button>
-                        </div>
-                    </div>
-                    <textarea id="polybius-output" class="input-area" spellcheck="false" autocorrect="off"
-                        autocapitalize="off" placeholder="Kết quả sẽ hiển thị ở đây (ví dụ: 32453 64252)"
-                        readonly></textarea>
-                </div>
-            </div>
-
-            <!-- Div chi tiết từng ký tự -->
-            <div id="polybius-detail-wrapper"
-                class="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 p-4">
-                <div class="flex items-center justify-between gap-2 mb-4">
-                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
-                        <i class="fas fa-list-ul text-green-500 mr-2"></i>Chi tiết từng ký tự
-                        <span id="detail-view-label"
-                            class="text-sm font-normal text-gray-500 dark:text-gray-400 whitespace-nowrap ml-2">(Ngang)</span>
-                    </h2>
-                    <button id="view-toggle"
-                        class="view-toggle-btn px-3 py-1.5 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg text-xs font-medium transition-colors shrink-0">
-                        <i class="fas fa-sync-alt"></i><span class="view-toggle-text">Xem dọc</span>
-                    </button>
-                </div>
-                <div id="polybius-detail" class="pb-2"></div>
-            </div>
-
-            <!-- Bảng Polybius 6x6 -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 p-4">
-                <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-                    <i class="fas fa-table text-green-500 mr-2"></i>Bảng Polybius 6×6
-                    <span class="text-sm font-normal text-gray-500 dark:text-gray-400 whitespace-nowrap ml-2">
-                        (32 ký tự)
-                    </span>
-                </h2>
-                <div id="polybius-grid" class="pb-2"></div>
-            </div>
-        </div>
-    </main>
-
-    <!-- Footer -->
-    <div id="footer-placeholder"></div>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
-    <script src="../js/main.js"></script>
-    <script src="../js/navbar.js"></script>
-    <script src="../js/sidebar.js"></script>
-    <script src="../js/polybius.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script src="../js/i18n.js?v=3a53f948"></script>
+    <script src="../js/main.js?v=3a53f948"></script>
+    <script src="../js/math.js?v=3a53f948"></script>
+    <script src="../js/ciphers.js?v=3a53f948"></script>
+    <script src="../js/layout.js?v=3a53f948"></script>
+    <script src="../js/cipher-kit.js?v=3a53f948"></script>
+    <script src="../js/polybius.js?v=3a53f948"></script>
 </body>
 
 </html>
